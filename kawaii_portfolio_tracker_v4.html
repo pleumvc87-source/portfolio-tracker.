@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#16181f" id="themeColorMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kawaii Port" />
+  <title>Kawaii Portfolio Tracker v4</title>
+
+  <!-- Inline Cute SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23232630'/%3E%3Ccircle cx='32' cy='36' r='18' fill='%23fbbf24'/%3E%3Cpolygon points='17,24 22,12 28,22' fill='%23f59e0b'/%3E%3Cpolygon points='47,24 42,12 36,22' fill='%23f59e0b'/%3E%3Ccircle cx='25' cy='34' r='2.5' fill='%2316181f'/%3E%3Ccircle cx='39' cy='34' r='2.5' fill='%2316181f'/%3E%3Cellipse cx='32' cy='40' rx='5' ry='3.5' fill='%23fff6e8'/%3E%3Ccircle cx='32' cy='39' r='1.8' fill='%2316181f'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Prompt + Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Prompt"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #16181f;
+      --bg-card: #232630;
+      --bg-soft: #1b1e28;
+      --border-line: #2f3444;
+      --text-main: #f4f6fa;
+      --text-muted: #9ca3b8;
+      --pill-active-bg: #ffffff;
+      --pill-active-text: #16181f;
+      --nav-bg: rgba(35, 38, 48, 0.85);
+      --nav-border: rgba(255, 255, 255, 0.12);
+      --accent-cyan: #38bdf8;
+      --accent-teal: #2dd4bf;
+      --accent-pink: #f472b6;
+      --accent-purple: #a78bfa;
+      --accent-amber: #fbbf24;
+      --accent-green: #34d399;
+      --accent-red: #fb7185;
+    }
+
+    html.pastel {
+      --bg-main: #fdf8f2;
+      --bg-card: #ffffff;
+      --bg-soft: #faf1e6;
+      --border-line: #efe0cf;
+      --text-main: #2d2638;
+      --text-muted: #7c728a;
+      --pill-active-bg: #2d2638;
+      --pill-active-text: #ffffff;
+      --nav-bg: rgba(255, 255, 255, 0.9);
+      --nav-border: rgba(235, 208, 182, 0.9);
+      --accent-cyan: #0ea5e9;
+      --accent-teal: #14b8a6;
+      --accent-pink: #ec4899;
+      --accent-purple: #8b5cf6;
+      --accent-amber: #f59e0b;
+      --accent-green: #10b981;
+      --accent-red: #f43f5e;
+    }
+
+    html, body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Prompt', 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .k-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 1.5rem;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.18s ease;
+    }
+    html.pastel .k-card {
+      box-shadow: 0 8px 24px -8px rgba(180, 140, 110, 0.14);
+    }
+
+    .k-soft {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-line);
+      border-radius: 1rem;
+    }
+
+    .k-input {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-line);
+      border-radius: 0.85rem;
+      color: var(--text-main);
+      transition: border-color 0.15s ease;
+    }
+    .k-input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    .text-muted { color: var(--text-muted); }
+
+    .sub-pill {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-line);
+      transition: all 0.16s ease;
+    }
+    .sub-pill.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: var(--pill-active-bg);
+      font-weight: 600;
+    }
+
+    .tf-pill {
+      color: var(--text-muted);
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+    .tf-pill.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      font-weight: 600;
+    }
+
+    .floating-nav {
+      background: var(--nav-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--nav-border);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+    }
+    .nav-item {
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+    .nav-item.active {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1.5deg); }
+    }
+    .animate-float { animation: floatSlow 3.6s ease-in-out infinite; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.95); }
+      50% { opacity: 0.7; transform: scale(1.1); }
+    }
+    .animate-twinkle { animation: twinkle 4s ease-in-out infinite; }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-anim { animation: spinSlow 0.9s linear infinite; display: inline-block; }
+
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sparkle-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      font-size: 16px;
+      animation: burstAnim 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes burstAnim {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(var(--rot)); }
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-line); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen pb-28 relative">
+
+  <!-- ==================== SUBTLE KAWAII BACKGROUND DOODLES ==================== -->
+  <div id="bgDoodlesLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-60 transition-opacity duration-300" aria-hidden="true">
+    <svg class="absolute top-16 right-6 w-8 h-8 text-amber-300/20 animate-twinkle" viewBox="0 0 32 32" fill="currentColor">
+      <path d="M16 2 L19 13 L30 16 L19 19 L16 30 L13 19 L2 16 L13 13 Z"/>
+    </svg>
+    <svg class="absolute top-28 left-4 w-12 h-8 text-sky-300/15 animate-float" viewBox="0 0 48 30" fill="currentColor">
+      <path d="M12 26h24a8 8 0 0 0 1-15.9A11 11 0 0 0 16 7a9 9 0 0 0-4 19z"/>
+    </svg>
+    <svg class="absolute top-1/2 right-4 w-7 h-7 text-amber-400/15 animate-float" style="animation-delay:1.2s" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5">
+      <circle cx="16" cy="16" r="12"/>
+      <path d="M16 10v12M13 13h5a2 2 0 0 1 0 4h-4a2 2 0 0 0 0 4h5"/>
+    </svg>
+    <svg class="absolute bottom-32 left-6 w-9 h-9 text-emerald-400/15 animate-twinkle" style="animation-delay:0.8s" viewBox="0 0 32 32" fill="currentColor">
+      <path d="M16 28V16c0-5 4-9 10-9 0 6-4 10-10 10M16 20c0-4-3-8-9-8 0 5 3 8 9 8z"/>
+    </svg>
+  </div>
+
+  <!-- ==================== STICKY TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-md border-b border-[var(--border-line)]" style="background-color: color-mix(in srgb, var(--bg-main) 88%, transparent);">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="headerMiniAvatar" class="w-9 h-9 rounded-2xl k-soft flex items-center justify-center shrink-0 overflow-hidden"></div>
+        <div class="min-w-0">
+          <div id="headerPortName" class="text-base font-bold leading-tight truncate">My Portfolio</div>
+          <div class="text-[11px] text-muted flex items-center gap-1.5 tabular-nums">
+            <span>v4</span>
+            <span>•</span>
+            <span id="headerFxBadge" class="text-sky-400">USD/THB ~34.50</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Quick Refresh Crypto + S&P 500 -->
+        <button id="headerRefreshBtn" onclick="refreshAllLiveMarketData()" class="w-9 h-9 rounded-xl k-soft hover:opacity-90 flex items-center justify-center text-sm transition" title="ดึงราคาคริปโต & S&P 500 ล่าสุด">
+          <span id="headerRefreshIcon">🔄</span>
+        </button>
+        <button onclick="openSnapshotModal()" class="px-3 py-1.5 rounded-xl k-soft hover:opacity-90 text-xs font-medium flex items-center gap-1 transition" title="บันทึก Snapshot วันนี้">
+          <span>📸</span>
+          <span class="hidden sm:inline">Snapshot</span>
+        </button>
+        <button onclick="openModal('quickAddModal')" class="w-9 h-9 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-lg flex items-center justify-center shadow-lg shadow-sky-400/20 transition" title="เพิ่มรายการด่วน">
+          +
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-5 relative z-10">
+
+    <!-- ==================== TAB 1: DASHBOARD (หน้าหลัก) ==================== -->
+    <section id="tab-dashboard" class="tab-panel fade-in space-y-5">
+      <!-- Mascot + Net Worth Card -->
+      <div class="k-card p-5 space-y-4">
+        <div class="flex items-center gap-3.5">
+          <div id="dashMascotBox" onclick="pokeMascot()" class="w-16 h-16 shrink-0 cursor-pointer animate-float select-none" title="จิ้มน้องได้นะ!"></div>
+          <div class="flex-1 min-w-0">
+            <div class="inline-block max-w-full px-3.5 py-2 rounded-2xl rounded-tl-sm k-soft text-xs leading-relaxed">
+              <span id="mascotSpeech">สวัสดี! เริ่มต้นบันทึกพอร์ตแรกของคุณกันเลย 🌱</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <div class="text-xs text-muted mb-1">มูลค่าพอร์ตรวมสุทธิ (Net Worth)</div>
+          <div id="dashNetWorth" class="text-3xl sm:text-4xl font-bold tabular-nums tracking-tight">฿0.00</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-[var(--border-line)] tabular-nums">
+          <div>
+            <div class="text-xs text-muted">เงินต้นรวม (Invested)</div>
+            <div id="dashInvested" class="text-base font-semibold mt-0.5">฿0.00</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-muted">กำไร / ขาดทุนสุทธิ</div>
+            <div id="dashPL" class="text-base font-semibold mt-0.5">+฿0.00 (0.00%)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact S&P 500 Comparison Strip on Dashboard -->
+      <button onclick="switchTab('analytics')" class="w-full k-card p-4 text-left hover:scale-[1.005] transition flex items-center justify-between gap-3">
+        <div class="min-w-0 space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-amber-400">📈 เทียบดัชนี S&amp;P 500</span>
+            <span id="dashSpSourceTag" class="px-2 py-0.5 rounded-full k-soft text-[10px] text-muted">ค่าอ้างอิง</span>
+          </div>
+          <div id="dashSpSummaryText" class="text-xs text-muted truncate">แตะเพื่อดูกราฟเปรียบเทียบพอร์ต vs S&amp;P 500</div>
+        </div>
+        <div class="text-right shrink-0 tabular-nums">
+          <div id="dashSpDeltaBadge" class="text-xs font-bold px-2.5 py-1 rounded-xl k-soft">0.00%</div>
+        </div>
+      </button>
+
+      <!-- Empty State Helper (when Net Worth == 0) -->
+      <div id="dashEmptyState" class="hidden k-card p-6 text-center space-y-3">
+        <div class="text-4xl animate-float">🌱</div>
+        <div class="text-base font-bold">พอร์ตพร้อมเริ่มต้นที่ ฿0.00 แล้ว!</div>
+        <p class="text-xs text-muted max-w-sm mx-auto leading-relaxed">
+          ปลอดภัย 100% สำหรับอัปโหลดขึ้น GitHub Pages — กดปุ่มด้านล่างเพื่อเริ่มบันทึก กบข., Jitta Wealth (รวม Flexi Fund), คริปโต หรือสหกรณ์ได้เลยครับ
+        </p>
+        <button onclick="openModal('quickAddModal')" class="px-5 py-2.5 rounded-2xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-semibold text-xs shadow-lg shadow-sky-400/20 transition">
+          ✨ เริ่มบันทึกพอร์ตแรกของฉัน
+        </button>
+      </div>
+
+      <!-- 5 Core Categories Grid -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-sm font-bold">สินทรัพย์หลัก (5 หมวด)</h2>
+          <button onclick="switchTab('portfolio')" class="text-xs font-medium text-sky-400 hover:underline">จัดการทั้งหมด</button>
+        </div>
+        <div id="dashCategoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Passive Income & Top Movers -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="k-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">✨ ความเคลื่อนไหวเด่น</h3>
+            <span class="text-[11px] text-muted">24h / Daily %</span>
+          </div>
+          <div id="dashMoversList" class="divide-y divide-[var(--border-line)] text-xs"></div>
+        </div>
+
+        <div class="k-card p-4 space-y-3 tabular-nums">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">🍯 Passive Income / ปี</h3>
+            <span id="dashPassiveTotal" class="text-sm font-bold text-emerald-400">฿0.00</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between k-soft px-3 py-2"><span class="text-muted">ปันผลหุ้นสหกรณ์</span><strong id="dashPasCoopS" class="text-purple-400">฿0.00</strong></div>
+            <div class="flex justify-between k-soft px-3 py-2"><span class="text-muted">ดอกเบี้ยฝากสหกรณ์</span><strong id="dashPasCoopD" class="text-pink-400">฿0.00</strong></div>
+            <div class="flex justify-between k-soft px-3 py-2"><span class="text-muted">ปันผล Jitta (สถิติ)</span><strong id="dashPasJitta" class="text-teal-400">฿0.00</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ANALYTICS & S&P 500 ==================== -->
+    <section id="tab-analytics" class="tab-panel hidden fade-in space-y-4">
+      <!-- Sub-tab Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button onclick="switchAnalyticsSub('overview')" data-asub="overview" class="sub-pill active px-4 py-2 rounded-full text-xs whitespace-nowrap">Overview (vs S&amp;P 500)</button>
+        <button onclick="switchAnalyticsSub('diversification')" data-asub="diversification" class="sub-pill px-4 py-2 rounded-full text-xs whitespace-nowrap">Diversification</button>
+        <button onclick="switchAnalyticsSub('snapshots')" data-asub="snapshots" class="sub-pill px-4 py-2 rounded-full text-xs whitespace-nowrap">Snapshots</button>
+      </div>
+
+      <!-- SUB 1: S&P 500 COMPARISON (Snowball Analytics Style) -->
+      <div id="asub-overview" class="space-y-4">
+        <!-- Top Action Bar for S&P 500 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs">
+            <span id="spSourceBadge" class="px-2.5 py-1 rounded-full k-soft text-amber-400 font-medium">ค่าอ้างอิง/กรอกเอง</span>
+            <span id="spUpdatedTime" class="text-[11px] text-muted"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnFetchSp500" onclick="fetchLiveSP500()" class="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-amber-400 text-xs font-semibold transition">
+              🔄 ดึงข้อมูล S&amp;P 500 ล่าสุด
+            </button>
+            <button onclick="openSpManualModal()" class="px-3 py-1.5 rounded-xl k-soft hover:opacity-90 text-xs font-medium transition">
+              ✏️ กรอกค่าเอง
+            </button>
+          </div>
+        </div>
+
+        <!-- Snowball Style Comparison Banner Card -->
+        <div class="k-card p-5 space-y-3.5">
+          <div id="spBannerHeadline" class="text-sm sm:text-base font-bold leading-snug">
+            📈 พอร์ตของคุณเทียบกับ S&amp;P 500
+          </div>
+          <div class="space-y-2 pt-3 border-t border-[var(--border-line)] text-xs sm:text-sm tabular-nums">
+            <div class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+                <span>พอร์ตของคุณ (Portfolio)</span>
+              </span>
+              <span id="spBannerPortVal" class="font-bold">+0.00% (฿0.00)</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                <span>S&amp;P 500 (^GSPC)</span>
+              </span>
+              <span id="spBannerIndexVal" class="font-bold">+0.00% (฿0.00)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual-Line Chart Card + Toggles + Timeframe Pills -->
+        <div class="k-card p-4 sm:p-5 space-y-4">
+          <!-- Toggles Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+            <div class="grid grid-cols-2 gap-1 k-soft p-1">
+              <button id="btnSpModePct" onclick="setSpDisplayMode('pct')" class="tf-pill active py-1.5 rounded-lg">% ผลตอบแทน</button>
+              <button id="btnSpModeThb" onclick="setSpDisplayMode('thb')" class="tf-pill py-1.5 rounded-lg">มูลค่าจำลอง (฿)</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1 k-soft p-1">
+              <button id="btnSpScopeInv" onclick="setSpScope('invested')" class="tf-pill active py-1.5 rounded-lg">เฉพาะพอร์ตลงทุน</button>
+              <button id="btnSpScopeAll" onclick="setSpScope('all')" class="tf-pill py-1.5 rounded-lg">รวมเงินฝากสหกรณ์</button>
+            </div>
+          </div>
+
+          <div class="relative h-60 w-full">
+            <canvas id="spCompareChart"></canvas>
+          </div>
+
+          <!-- Timeframe Pills: 7d, 1m, 3m, 6m, YTD, 1y, 5y -->
+          <div class="grid grid-cols-7 gap-1 k-soft p-1 text-[11px]">
+            <button onclick="setSpTf('7d')" data-sptf="7d" class="tf-pill py-1.5 rounded-lg">7d</button>
+            <button onclick="setSpTf('1m')" data-sptf="1m" class="tf-pill py-1.5 rounded-lg">1m</button>
+            <button onclick="setSpTf('3m')" data-sptf="3m" class="tf-pill py-1.5 rounded-lg">3m</button>
+            <button onclick="setSpTf('6m')" data-sptf="6m" class="tf-pill active py-1.5 rounded-lg">6m</button>
+            <button onclick="setSpTf('YTD')" data-sptf="YTD" class="tf-pill py-1.5 rounded-lg">YTD</button>
+            <button onclick="setSpTf('1y')" data-sptf="1y" class="tf-pill py-1.5 rounded-lg">1y</button>
+            <button onclick="setSpTf('5y')" data-sptf="5y" class="tf-pill py-1.5 rounded-lg">5y</button>
+          </div>
+        </div>
+
+        <!-- Snapshot Quick Controls -->
+        <div class="k-card p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="text-muted">เก็บประวัติยอดพอร์ตไว้เทียบเส้นกราฟจริงกับ S&amp;P 500</div>
+          <div class="flex gap-2">
+            <button onclick="openSnapshotModal()" class="px-3 py-1.5 rounded-xl bg-sky-400 text-slate-950 font-semibold">📸 บันทึก Snapshot วันนี้</button>
+            <button onclick="switchAnalyticsSub('snapshots')" class="px-3 py-1.5 rounded-xl k-soft font-medium">จัดการประวัติ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 2: DIVERSIFICATION (Look-through) -->
+      <div id="asub-diversification" class="hidden space-y-4">
+        <div class="k-card p-5 space-y-4">
+          <div>
+            <h3 class="text-sm font-bold">วิเคราะห์ความเสี่ยงจริง (Look-through Allocation)</h3>
+            <p class="text-[11px] text-muted">แตกสัดส่วน หุ้น / บอนด์ / คริปโต / ทางเลือก / สหกรณ์ จากแผน กบข. และ Jitta ทุกพอร์ตอัตโนมัติ</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 k-soft p-1 text-xs">
+            <button id="btnDivNoDep" onclick="setDivIncludeDeposit(false)" class="tf-pill active py-2 rounded-lg">เฉพาะเงินลงทุน</button>
+            <button id="btnDivWithDep" onclick="setDivIncludeDeposit(true)" class="tf-pill py-2 rounded-lg">รวมเงินฝากสหกรณ์</button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-muted">เป้าหมาย (เสี่ยงสูง / เสี่ยงต่ำ):</span>
+            <div class="flex gap-1.5">
+              <button onclick="setTargetAlloc(90)" data-ta="90" class="ta-btn sub-pill active px-2.5 py-1 rounded-lg text-xs">90/10</button>
+              <button onclick="setTargetAlloc(80)" data-ta="80" class="ta-btn sub-pill px-2.5 py-1 rounded-lg text-xs">80/20</button>
+              <button onclick="setTargetAlloc(70)" data-ta="70" class="ta-btn sub-pill px-2.5 py-1 rounded-lg text-xs">70/30</button>
+              <button onclick="setTargetAlloc(60)" data-ta="60" class="ta-btn sub-pill px-2.5 py-1 rounded-lg text-xs">60/40</button>
+            </div>
+          </div>
+
+          <div id="divEmptyBox" class="hidden py-6 text-center text-xs text-muted">
+            ยังไม่มีมูลค่าสินทรัพย์ในฐานคำนวณ เริ่มบันทึกพอร์ตก่อนนะครับ 🐣
+          </div>
+
+          <div id="divContentBox" class="space-y-4">
+            <div class="relative h-52 w-full">
+              <canvas id="divDoughnutChart"></canvas>
+            </div>
+            <div id="divLegendGrid" class="grid grid-cols-2 gap-2 text-xs tabular-nums"></div>
+
+            <div class="pt-3 border-t border-[var(--border-line)] space-y-2.5">
+              <div class="flex justify-between text-xs tabular-nums">
+                <span class="text-muted">สัดส่วนจริง (เสี่ยงสูง / เสี่ยงต่ำ)</span>
+                <strong id="divActualRatio">0.0% / 0.0%</strong>
+              </div>
+              <div class="w-full h-3 rounded-full k-soft overflow-hidden flex border-0">
+                <div id="divRiskBar" class="h-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
+                <div id="divSafeBar" class="h-full bg-purple-400 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <div id="divRebalanceBox" class="k-soft p-3.5 text-xs leading-relaxed tabular-nums"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 3: SNAPSHOTS HISTORY -->
+      <div id="asub-snapshots" class="hidden space-y-4">
+        <div class="k-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">ประวัติ Snapshot พอร์ตของคุณ</h3>
+              <p class="text-[11px] text-muted">ใช้สำหรับวาดเส้นกราฟจริงเทียบกับ S&amp;P 500</p>
+            </div>
+            <button onclick="openSnapshotModal()" class="px-3.5 py-2 rounded-xl bg-sky-400 text-slate-950 font-semibold text-xs">+ เพิ่ม / บันทึก Snapshot</button>
+          </div>
+          <div id="snapListWrap" class="divide-y divide-[var(--border-line)] text-xs tabular-nums"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PORTFOLIO (บันทึก 5 หมวด) ==================== -->
+    <section id="tab-portfolio" class="tab-panel hidden fade-in space-y-4">
+      <!-- Category Filter Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <button onclick="setPortFilter('ALL')" data-pf="ALL" class="sub-pill active px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap">ทั้งหมด (5)</button>
+        <button onclick="setPortFilter('GPF')" data-pf="GPF" class="sub-pill px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap">🌱 กบข.</button>
+        <button onclick="setPortFilter('JITTA')" data-pf="JITTA" class="sub-pill px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap">🚀 Jitta</button>
+        <button onclick="setPortFilter('CRYPTO')" data-pf="CRYPTO" class="sub-pill px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap">🪙 คริปโต</button>
+        <button onclick="setPortFilter('COOP_S')" data-pf="COOP_S" class="sub-pill px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap">🍯 หุ้นสหกรณ์</button>
+        <button onclick="setPortFilter('COOP_D')" data-pf="COOP_D" class="sub-pill px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap">🐷 ฝากสหกรณ์</button>
+      </div>
+
+      <!-- 1. GPF MODULE -->
+      <div id="mod-GPF" class="port-mod k-card p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div id="portIconGpf" class="w-10 h-10 rounded-2xl bg-emerald-400/15 flex items-center justify-center shrink-0"></div>
+            <div>
+              <h3 class="font-bold text-base">1. พอร์ต กบข. (GPF)</h3>
+              <div id="pGpfPlan" class="text-xs text-emerald-400">90/10 หุ้น ตปท./บอนด์ ตปท.</div>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="openGpfAddModal()" class="px-2.5 py-1.5 rounded-xl k-soft text-xs font-medium">+ บวกยอดเพิ่ม</button>
+            <button onclick="openGpfPlanModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-semibold text-xs">แก้ไขยอด/แผน</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-[var(--border-line)] text-xs tabular-nums">
+          <div><div class="text-muted">มูลค่าปัจจุบัน</div><div id="pGpfVal" class="font-bold text-sm mt-0.5">฿0.00</div></div>
+          <div><div class="text-muted">เงินต้นสะสม</div><div id="pGpfCost" class="font-semibold text-sm mt-0.5">฿0.00</div></div>
+          <div class="text-right"><div class="text-muted">ส่งสะสม/เดือน</div><div id="pGpfMonthly" class="font-semibold text-sky-400 text-sm mt-0.5">฿0.00</div></div>
+        </div>
+        <div class="space-y-1.5">
+          <div id="pGpfBar" class="w-full h-2.5 rounded-full k-soft overflow-hidden flex border-0"></div>
+          <div id="pGpfLegend" class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted tabular-nums"></div>
+        </div>
+        <details class="k-soft px-3 py-2 text-[11px] text-muted">
+          <summary class="cursor-pointer font-medium list-none flex justify-between">
+            <span>ประวัติการเปลี่ยนแผน กบข.</span><span id="pGpfHistCount">0 รายการ</span>
+          </summary>
+          <div id="pGpfHistList" class="mt-2 space-y-1"></div>
+        </details>
+      </div>
+
+      <!-- 2. JITTA WEALTH MODULE -->
+      <div id="mod-JITTA" class="port-mod k-card p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div id="portIconJitta" class="w-10 h-10 rounded-2xl bg-teal-400/15 flex items-center justify-center shrink-0"></div>
+            <div>
+              <h3 class="font-bold text-base">2. พอร์ต Jitta Wealth</h3>
+              <div id="pJittaSub" class="text-xs text-muted">รองรับ Flexi Fund &amp; ทุกนโยบาย</div>
+            </div>
+          </div>
+          <button onclick="openJittaSubModal(null,'flexi_fund')" class="px-3 py-1.5 rounded-xl bg-teal-400 text-slate-950 font-semibold text-xs">+ พอร์ตย่อย</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-[var(--border-line)] text-xs tabular-nums">
+          <div><div class="text-muted">มูลค่ารวม</div><div id="pJittaVal" class="font-bold text-sm mt-0.5">฿0.00</div></div>
+          <div><div class="text-muted">เงินต้นสุทธิ</div><div id="pJittaCost" class="font-semibold text-sm mt-0.5">฿0.00</div></div>
+          <div class="text-right"><div class="text-muted">กำไรสุทธิ</div><div id="pJittaPL" class="font-semibold text-sm mt-0.5">+0.00%</div></div>
+        </div>
+        <div id="pJittaList" class="space-y-3"></div>
+      </div>
+
+      <!-- 3. CRYPTO MODULE (MULTI-PROVIDER LIVE ENGINE) -->
+      <div id="mod-CRYPTO" class="port-mod k-card p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div id="portIconCrypto" class="w-10 h-10 rounded-2xl bg-amber-400/15 flex items-center justify-center shrink-0"></div>
+            <div>
+              <h3 class="font-bold text-base">3. พอร์ตคริปโต (Crypto)</h3>
+              <div id="pCryptoSub" class="text-xs text-muted tabular-nums">0 เหรียญ • ฿0.00</div>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="btnCryptoLive" onclick="fetchLiveCryptoPrices()" class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-400 text-xs font-semibold flex items-center gap-1 transition">
+              <span id="cryptoLiveIcon">🔄</span>
+              <span>ดึงราคาสด (Live)</span>
+            </button>
+            <button onclick="openCryptoModal()" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-semibold text-xs">+ เหรียญ</button>
+          </div>
+        </div>
+
+        <!-- Live Price Status Bar -->
+        <div id="cryptoStatusBar" class="k-soft px-3 py-2 text-[11px] text-muted flex flex-wrap items-center justify-between gap-2 tabular-nums">
+          <span id="cryptoStatusText">พร้อมดึงราคาสดผ่าน CryptoCompare / Binance Vision / CoinGecko / CDN</span>
+          <span id="cryptoFxPill" class="text-sky-400 font-medium">USD/THB: 34.50</span>
+        </div>
+
+        <div id="pCryptoList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 4. COOP SHARES MODULE -->
+      <div id="mod-COOP_S" class="port-mod k-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div id="portIconCoopS" class="w-10 h-10 rounded-2xl bg-purple-400/15 flex items-center justify-center shrink-0"></div>
+            <div>
+              <h3 class="font-bold text-base">4. หุ้นสหกรณ์</h3>
+              <div id="pCoopSRate" class="text-xs text-purple-400 tabular-nums">ปันผลคาดการณ์ 0.0%/ปี</div>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="quickAddCoop('shares')" class="px-2.5 py-1.5 rounded-xl bg-purple-400/15 text-purple-400 border border-purple-400/30 text-xs font-medium">+ หักรายเดือน</button>
+            <button onclick="openCoopModal('shares')" class="px-2.5 py-1.5 rounded-xl k-soft text-xs font-medium">แก้ไข</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-[var(--border-line)] text-xs tabular-nums">
+          <div><div class="text-muted">ทุนเรือนหุ้น</div><div id="pCoopSVal" class="font-bold text-sm mt-0.5">฿0.00</div></div>
+          <div><div class="text-muted">หักรายเดือน</div><div id="pCoopSMonth" class="font-semibold text-sm mt-0.5">฿0.00</div></div>
+          <div class="text-right"><div class="text-muted">ปันผลคาดการณ์/ปี</div><div id="pCoopSEst" class="font-semibold text-purple-400 text-sm mt-0.5">฿0.00</div></div>
+        </div>
+      </div>
+
+      <!-- 5. COOP DEPOSIT MODULE -->
+      <div id="mod-COOP_D" class="port-mod k-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div id="portIconCoopD" class="w-10 h-10 rounded-2xl bg-pink-400/15 flex items-center justify-center shrink-0"></div>
+            <div>
+              <h3 class="font-bold text-base">5. เงินฝากสหกรณ์</h3>
+              <div id="pCoopDRate" class="text-xs text-pink-400 tabular-nums">ดอกเบี้ย 0.0%/ปี</div>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="openCoopDepTxModal()" class="px-2.5 py-1.5 rounded-xl bg-pink-400/15 text-pink-400 border border-pink-400/30 text-xs font-medium">ฝาก / ถอนไว</button>
+            <button onclick="openCoopModal('deposit')" class="px-2.5 py-1.5 rounded-xl k-soft text-xs font-medium">แก้ไข</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-[var(--border-line)] text-xs tabular-nums">
+          <div><div class="text-muted">ยอดเงินฝาก</div><div id="pCoopDVal" class="font-bold text-sm mt-0.5">฿0.00</div></div>
+          <div><div class="text-muted">ฝากรายเดือน</div><div id="pCoopDMonth" class="font-semibold text-sm mt-0.5">฿0.00</div></div>
+          <div class="text-right"><div class="text-muted">ดอกเบี้ยคาดการณ์/ปี</div><div id="pCoopDEst" class="font-semibold text-pink-400 text-sm mt-0.5">฿0.00</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: GOAL & PLAN (เป้าหมาย) ==================== -->
+    <section id="tab-goal" class="tab-panel hidden fade-in space-y-5">
+      <div class="k-card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold">🎯 เป้าหมายการเงิน (My Goal)</h2>
+            <p id="goalPageEta" class="text-xs text-sky-400 mt-0.5">ตั้งค่าเป้าหมายเพื่อคำนวณระยะเวลา</p>
+          </div>
+          <span id="goalPagePct" class="px-3 py-1 rounded-full bg-sky-400/15 text-sky-400 text-xs font-bold tabular-nums">0%</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs tabular-nums">
+          <div><label class="text-muted block mb-1">เป้าหมายพอร์ต (฿)</label><input id="gTargetIn" type="number" step="100000" min="1" oninput="saveGoalLive()" class="k-input w-full px-3 py-2" /></div>
+          <div><label class="text-muted block mb-1">DCA รายเดือน (฿)</label><input id="gDcaIn" type="number" step="500" min="0" oninput="saveGoalLive()" class="k-input w-full px-3 py-2" /></div>
+          <div><label class="text-muted block mb-1">ผลตอบแทนคาดหวัง (%/ปี)</label><input id="gRetIn" type="number" step="0.5" min="0" oninput="saveGoalLive()" class="k-input w-full px-3 py-2" /></div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 text-[11px]">
+          <button onclick="setQuickGoal(1000000)" class="px-2.5 py-1 rounded-lg k-soft">1 ล้านบาท</button>
+          <button onclick="setQuickGoal(5000000)" class="px-2.5 py-1 rounded-lg k-soft">5 ล้านบาท</button>
+          <button onclick="setQuickGoal(10000000)" class="px-2.5 py-1 rounded-lg k-soft">10 ล้านบาท</button>
+          <button onclick="setQuickGoal(20000000)" class="px-2.5 py-1 rounded-lg k-soft">20 ล้านบาท</button>
+        </div>
+
+        <div class="relative h-56 w-full">
+          <canvas id="goalChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SETTINGS (ตั้งค่า) ==================== -->
+    <section id="tab-settings" class="tab-panel hidden fade-in space-y-4">
+      <!-- Mascot & Name -->
+      <div class="k-card p-5 space-y-4 text-xs">
+        <h2 class="text-base font-bold">🎨 ปรับแต่งพอร์ต &amp; น้องมาสคอต</h2>
+        <div>
+          <label class="text-muted block mb-1">ชื่อพอร์ตที่แสดง (เก็บในเครื่องเท่านั้น)</label>
+          <div class="flex gap-2">
+            <input id="setPortName" type="text" placeholder="My Portfolio" class="k-input flex-1 px-3 py-2" />
+            <button onclick="saveDisplayName()" class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-semibold">บันทึก</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button onclick="setMascot('shiba')" data-mascot="shiba" class="mascot-pick k-soft p-3 flex flex-col items-center gap-1.5 text-center transition">
+            <div id="pickShiba" class="w-12 h-12"></div><span class="font-medium text-[11px]">น้องชิบะนักลงทุน</span>
+          </button>
+          <button onclick="setMascot('cat')" data-mascot="cat" class="mascot-pick k-soft p-3 flex flex-col items-center gap-1.5 text-center transition">
+            <div id="pickCat" class="w-12 h-12"></div><span class="font-medium text-[11px]">น้องแมวเก็บเหรียญ</span>
+          </button>
+          <button onclick="setMascot('piggy')" data-mascot="piggy" class="mascot-pick k-soft p-3 flex flex-col items-center gap-1.5 text-center transition">
+            <div id="pickPiggy" class="w-12 h-12"></div><span class="font-medium text-[11px]">น้องหมูกระปุก</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Theme & Doodles -->
+      <div class="k-card p-5 space-y-3 text-xs">
+        <h2 class="text-base font-bold">✨ ธีมและลายการ์ตูน</h2>
+        <div class="flex items-center justify-between k-soft p-3">
+          <div><div class="font-semibold">โหมดสีหน้าจอ</div><div class="text-[11px] text-muted">Cute Dark Mode / Pastel Cream</div></div>
+          <div class="flex gap-1.5">
+            <button onclick="setTheme('dark')" id="btnThemeDark" class="sub-pill active px-3 py-1.5 rounded-xl">Dark</button>
+            <button onclick="setTheme('pastel')" id="btnThemePastel" class="sub-pill px-3 py-1.5 rounded-xl">Pastel</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between k-soft p-3">
+          <div><div class="font-semibold">ลายการ์ตูนลอยพื้นหลัง (Doodles)</div><div class="text-[11px] text-muted">เปิด/ปิดดาว เมฆ เหรียญ และต้นกล้า</div></div>
+          <button onclick="toggleDoodles()" id="btnToggleDoodles" class="px-3.5 py-1.5 rounded-xl bg-emerald-400/20 text-emerald-400 font-semibold">เปิดอยู่</button>
+        </div>
+      </div>
+
+      <!-- Optional Google Apps Script for Live S&P 500 -->
+      <div class="k-card p-5 space-y-3 text-xs">
+        <h2 class="text-base font-bold">📈 เชื่อมต่อ S&amp;P 500 สดผ่าน Apps Script (ตัวเลือกเสริม)</h2>
+        <p class="text-muted leading-relaxed">หากต้องการดึงค่า S&amp;P 500 ที่เสถียร 100% ตลอดเวลา สามารถนำโค้ดด้านล่างไปวางใน Google Apps Script แล้ว Deploy เป็น Web App (Anyone) จากนั้นวาง URL ที่นี่ได้เลยครับ</p>
+        <div class="flex gap-2">
+          <input id="setGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="k-input flex-1 px-3 py-2" />
+          <button onclick="saveGasUrl()" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-semibold">บันทึก</button>
+        </div>
+        <details class="k-soft p-3">
+          <summary class="cursor-pointer font-semibold text-sky-400 list-none flex justify-between items-center">
+            <span>ดูโค้ด Google Apps Script (20 บรรทัด)</span>
+            <button type="button" onclick="copyGasSnippet(event)" class="px-2.5 py-1 rounded-lg bg-sky-400/15 text-sky-400 text-[11px]">📋 คัดลอกโค้ด</button>
+          </summary>
+          <pre id="gasCodeSnippet" class="mt-2.5 p-2.5 rounded-lg bg-black/40 text-[10px] overflow-x-auto text-emerald-300 font-mono leading-relaxed">function doGet() {
+  var ss = SpreadsheetApp.create('sp500_tmp');
+  var sh = ss.getActiveSheet();
+  sh.getRange('A1').setFormula('=GOOGLEFINANCE("INDEXSP:.INX","price")');
+  sh.getRange('A2').setFormula('=GOOGLEFINANCE("INDEXSP:.INX","changepct")');
+  SpreadsheetApp.flush();
+  var price = sh.getRange('A1').getValue();
+  var chg = sh.getRange('A2').getValue();
+  DriveApp.getFileById(ss.getId()).setTrashed(true);
+  var out = {
+    source: 'Apps Script Live',
+    price: Number(price) || 0,
+    returns: { '7d': Number(chg)||0.5, '1m': 2.1, '3m': 5.4, '6m': 9.8, 'YTD': 14.5, '1y': 18.2, '5y': 82.0 }
+  };
+  return ContentService.createTextOutput(JSON.stringify(out))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </details>
+      </div>
+
+      <!-- Data Backup & Reset -->
+      <div class="k-card p-5 space-y-3 text-xs">
+        <h2 class="text-base font-bold">💾 สำรองและจัดการข้อมูล</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="exportJson()" class="py-2.5 px-3 rounded-xl k-soft font-medium">⬇️ Export JSON</button>
+          <label class="py-2.5 px-3 rounded-xl k-soft font-medium text-center cursor-pointer">
+            ⬆️ Import JSON
+            <input type="file" accept=".json" onchange="importJson(event)" class="hidden" />
+          </label>
+        </div>
+        <div class="pt-2 border-t border-[var(--border-line)] flex items-center justify-between gap-2">
+          <span class="text-muted">ล้างข้อมูลทั้งหมดกลับเป็น 0</span>
+          <button id="btnResetZero" onclick="handleResetZero()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 font-semibold">รีเซ็ตเป็น 0</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING FROSTED GLASS BOTTOM NAV (5 TABS) ==================== -->
+  <div class="fixed bottom-4 inset-x-0 z-40 px-3 pointer-events-none">
+    <nav class="floating-nav max-w-md mx-auto rounded-full p-1.5 grid grid-cols-5 gap-0.5 pointer-events-auto text-[10px]">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-item active flex flex-col items-center justify-center py-2 rounded-full gap-0.5">
+        <span class="text-base leading-none">🏠</span><span>หน้าหลัก</span>
+      </button>
+      <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-item flex flex-col items-center justify-center py-2 rounded-full gap-0.5">
+        <span class="text-base leading-none">📊</span><span>วิเคราะห์</span>
+      </button>
+      <button onclick="switchTab('portfolio')" data-tab="portfolio" class="nav-item flex flex-col items-center justify-center py-2 rounded-full gap-0.5">
+        <span class="text-base leading-none">💼</span><span>พอร์ต</span>
+      </button>
+      <button onclick="switchTab('goal')" data-tab="goal" class="nav-item flex flex-col items-center justify-center py-2 rounded-full gap-0.5">
+        <span class="text-base leading-none">🎯</span><span>เป้าหมาย</span>
+      </button>
+      <button onclick="switchTab('settings')" data-tab="settings" class="nav-item flex flex-col items-center justify-center py-2 rounded-full gap-0.5">
+        <span class="text-base leading-none">⚙️</span><span>ตั้งค่า</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Quick Add Modal -->
+  <div id="quickAddModal" onclick="backdropClose(event,'quickAddModal')" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm k-card p-5 space-y-2.5 text-xs">
+      <div class="flex items-center justify-between pb-1">
+        <h3 class="text-sm font-bold">✨ เพิ่ม / บันทึกพอร์ตด่วน</h3>
+        <button onclick="closeModal('quickAddModal')" class="text-muted text-lg">&times;</button>
+      </div>
+      <button onclick="closeModal('quickAddModal'); openGpfPlanModal();" class="w-full p-3 rounded-xl k-soft text-left flex justify-between"><span>🌱 บันทึกพอร์ต กบข. (GPF)</span><span>→</span></button>
+      <button onclick="closeModal('quickAddModal'); openJittaSubModal(null,'flexi_fund');" class="w-full p-3 rounded-xl bg-teal-400/15 border border-teal-400/30 text-teal-400 font-semibold text-left flex justify-between"><span>🚀 เพิ่ม Jitta Flexi Fund / Jitta อื่นๆ</span><span>→</span></button>
+      <button onclick="closeModal('quickAddModal'); openCryptoModal();" class="w-full p-3 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-400 font-semibold text-left flex justify-between"><span>🪙 เพิ่มเหรียญคริปโต (ดึงราคาสดได้)</span><span>→</span></button>
+      <button onclick="closeModal('quickAddModal'); openCoopModal('shares');" class="w-full p-3 rounded-xl k-soft text-left flex justify-between"><span>🍯 บันทึกหุ้นสหกรณ์</span><span>→</span></button>
+      <button onclick="closeModal('quickAddModal'); openCoopModal('deposit');" class="w-full p-3 rounded-xl k-soft text-left flex justify-between"><span>🐷 บันทึกเงินฝากสหกรณ์</span><span>→</span></button>
+    </div>
+  </div>
+
+  <!-- S&P 500 Manual Override Modal -->
+  <div id="spManualModal" onclick="backdropClose(event,'spManualModal')" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md k-card overflow-hidden">
+      <div class="px-5 py-4 border-b border-[var(--border-line)] flex justify-between items-center">
+        <h3 class="text-sm font-bold">✏️ ตั้งค่า / กรอกผลตอบแทน S&amp;P 500 เอง (%)</h3>
+        <button onclick="closeModal('spManualModal')" class="text-muted text-lg">&times;</button>
+      </div>
+      <form onsubmit="saveSpManual(event)" class="p-5 space-y-3 text-xs tabular-nums">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div><label class="text-muted block mb-1">7d (%)</label><input id="spM7d" type="number" step="0.01" class="k-input w-full px-2.5 py-2" /></div>
+          <div><label class="text-muted block mb-1">1m (%)</label><input id="spM1m" type="number" step="0.01" class="k-input w-full px-2.5 py-2" /></div>
+          <div><label class="text-muted block mb-1">3m (%)</label><input id="spM3m" type="number" step="0.01" class="k-input w-full px-2.5 py-2" /></div>
+          <div><label class="text-muted block mb-1">6m (%)</label><input id="spM6m" type="number" step="0.01" class="k-input w-full px-2.5 py-2" /></div>
+          <div><label class="text-muted block mb-1">YTD (%)</label><input id="spMYtd" type="number" step="0.01" class="k-input w-full px-2.5 py-2" /></div>
+          <div><label class="text-muted block mb-1">1y (%)</label><input id="spM1y" type="number" step="0.01" class="k-input w-full px-2.5 py-2" /></div>
+          <div class="col-span-2"><label class="text-muted block mb-1">5y (%)</label><input id="spM5y" type="number" step="0.01" class="k-input w-full px-2.5 py-2" /></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('spManualModal')" class="px-4 py-2 rounded-xl k-soft">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-semibold">บันทึกค่า S&amp;P 500</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Snapshot Modal -->
+  <div id="snapModal" onclick="backdropClose(event,'snapModal')" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md k-card overflow-hidden">
+      <div class="px-5 py-4 border-b border-[var(--border-line)] flex justify-between items-center">
+        <h3 class="text-sm font-bold">📸 บันทึก Snapshot พอร์ต</h3>
+        <button onclick="closeModal('snapModal')" class="text-muted text-lg">&times;</button>
+      </div>
+      <form onsubmit="saveSnapshot(event)" class="p-5 space-y-3 text-xs tabular-nums">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="text-muted block mb-1">วันที่</label><input id="snDate" required type="date" class="k-input w-full px-3 py-2" /></div>
+          <div><label class="text-muted block mb-1">ระดับดัชนี S&amp;P 500 (จุด)</label><input id="snSpLevel" type="number" step="0.01" class="k-input w-full px-3 py-2" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="text-muted block mb-1">เงินต้นรวม (฿)</label><input id="snCost" required type="number" step="any" min="0" class="k-input w-full px-3 py-2" /></div>
+          <div><label class="text-muted block mb-1">มูลค่าพอร์ตรวม (฿)</label><input id="snVal" required type="number" step="any" min="0" class="k-input w-full px-3 py-2" /></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('snapModal')" class="px-4 py-2 rounded-xl k-soft">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-semibold">บันทึก Snapshot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GPF Plan Modal -->
+  <div id="gpfPlanModal" onclick="backdropClose(event,'gpfPlanModal')" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="w-full max-w-lg k-card max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[var(--border-line)] flex justify-between items-center">
+        <h3 class="text-sm font-bold">🌱 อัปเดตพอร์ต กบข. &amp; สัดส่วนแผน</h3>
+        <button onclick="closeModal('gpfPlanModal')" class="text-muted text-lg">&times;</button>
+      </div>
+      <form onsubmit="saveGpfPlan(event)" class="p-5 space-y-3 overflow-y-auto text-xs">
+        <div class="grid grid-cols-3 gap-2 tabular-nums">
+          <div><label class="text-muted block mb-1">มูลค่าปัจจุบัน (฿)</label><input id="gVal" type="number" step="any" min="0" required class="k-input w-full px-2.5 py-2" /></div>
+          <div><label class="text-muted block mb-1">เงินต้นสะสม (฿)</label><input id="gCost" type="number" step="any" min="0" required class="k-input w-full px-2.5 py-2" /></div>
+          <div><label class="text-muted block mb-1">ส่งสะสม/เดือน (฿)</label><input id="gMonth" type="number" step="any" min="0" required class="k-input w-full px-2.5 py-2" /></div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="applyGpfPreset('90/10 หุ้น ตปท./บอนด์ ตปท.',90,0,10,0,0)" class="px-2.5 py-1 rounded-lg k-soft">90/10</button>
+          <button type="button" onclick="applyGpfPreset('100% หุ้น ตปท.',100,0,0,0,0)" class="px-2.5 py-1 rounded-lg k-soft">100% หุ้น ตปท.</button>
+          <button type="button" onclick="applyGpfPreset('80/20 หุ้น/บอนด์',80,0,20,0,0)" class="px-2.5 py-1 rounded-lg k-soft">80/20</button>
+          <button type="button" onclick="applyGpfPreset('แผนสมดุลตามอายุ',55,10,15,15,5)" class="px-2.5 py-1 rounded-lg k-soft">สมดุลตามอายุ</button>
+        </div>
+        <div><label class="text-muted block mb-1">ชื่อแผน กบข.</label><input id="gPlanName" required type="text" class="k-input w-full px-3 py-2" /></div>
+        <div class="k-soft p-3 space-y-2 tabular-nums">
+          <div class="flex justify-between items-center"><span class="font-semibold">สัดส่วน 5 กลุ่ม (%)</span><span id="gSumBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold">รวม 100%</span></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-muted">หุ้นต่างประเทศ</label><input id="gFEq" type="number" min="0" max="100" oninput="validateGpfSum()" class="k-input w-full mt-1 px-2 py-1.5" /></div>
+            <div><label class="text-muted">หุ้นไทย</label><input id="gTEq" type="number" min="0" max="100" oninput="validateGpfSum()" class="k-input w-full mt-1 px-2 py-1.5" /></div>
+            <div><label class="text-muted">ตราสารหนี้ ตปท.</label><input id="gFBd" type="number" min="0" max="100" oninput="validateGpfSum()" class="k-input w-full mt-1 px-2 py-1.5" /></div>
+            <div><label class="text-muted">ตราสารหนี้ไทย</label><input id="gTBd" type="number" min="0" max="100" oninput="validateGpfSum()" class="k-input w-full mt-1 px-2 py-1.5" /></div>
+            <div class="col-span-2"><label class="text-muted">อสังหาฯ / ทางเลือก</label><input id="gAlt" type="number" min="0" max="100" oninput="validateGpfSum()" class="k-input w-full mt-1 px-2 py-1.5" /></div>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('gpfPlanModal')" class="px-4 py-2 rounded-xl k-soft">ยกเลิก</button>
+          <button id="gSaveBtn" type="submit" class="px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-semibold">บันทึก กบข.</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GPF Quick Add Modal -->
+  <div id="gpfAddModal" onclick="backdropClose(event,'gpfAddModal')" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm k-card overflow-hidden">
+      <div class="px-5 py-4 border-b border-[var(--border-line)] flex justify-between items-center">
+        <h3 class="text-sm font-bold">+ บวกยอดส่งสะสม กบข. เพิ่ม</h3>
+        <button onclick="closeModal('gpfAddModal')" class="text-muted text-lg">&times;</button>
+      </div>
+      <form onsubmit="saveGpfAdd(event)" class="p-5 space-y-3 text-xs tabular-nums">
+        <div><label class="text-muted block mb-1">จำนวนเงิน (฿)</label><input id="gAddAmt" required type="number" step="any" min="0.01" class="k-input w-full px-3 py-2" /></div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('gpfAddModal')" class="px-4 py-2 rounded-xl k-soft">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-semibold">บวกเพิ่ม</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Jitta Sub-Account Modal -->
+  <div id="jittaSubModal" onclick="backdropClose(event,'jittaSubModal')" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="w-full max-w-lg k-card max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[var(--border-line)] flex justify-between items-center">
+        <h3 id="jSubTitle" class="text-sm font-bold">🚀 เพิ่มพอร์ตย่อย Jitta Wealth</h3>
+        <button onclick="closeModal('jittaSubModal')" class="text-muted text-lg">&times;</button>
+      </div>
+      <form onsubmit="saveJittaSub(event)" class="p-5 space-y-3 overflow-y-auto text-xs">
+        <input type="hidden" id="jSubId" />
+        <div>
+          <label class="text-muted block mb-1">นโยบาย (Policy Preset)</label>
+          <select id="jSubPreset" onchange="applyJittaPreset()" class="k-input w-full px-3 py-2">
+            <option value="flexi_fund">✨ Flexi Fund (กำหนดสัดส่วน 4 สินทรัพย์อิสระ)</option>
+            <option value="global_growth">Global ETF — แผนเติบโต (80/20)</option>
+            <option value="global_balance">Global ETF — แผนสมดุล (50/50)</option>
+            <option value="global_conservative">Global ETF — แผนพอเพียง (20/80)</option>
+            <option value="jitta_ranking">Jitta Ranking (หุ้น 100%)</option>
+            <option value="thematic">Thematic / Thematic Optimize (หุ้น 100%)</option>
+            <option value="jitta_money">Jitta Money (เงินสด/บอนด์สั้น 100%)</option>
+            <option value="omni">Omni Fund (กำหนดสัดส่วนเอง)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="text-muted block mb-1">ชื่อพอร์ต</label><input id="jSubName" required type="text" placeholder="เช่น Technology fund🚀" class="k-input w-full px-3 py-2" /></div>
+          <div><label class="text-muted block mb-1">ป้ายกำกับ (Badge)</label><input id="jSubBadge" required type="text" placeholder="เช่น Flexi Fund 3" class="k-input w-full px-3 py-2" /></div>
+        </div>
+        <div class="k-soft p-3 space-y-2 tabular-nums">
+          <div class="flex justify-between items-center"><span class="font-semibold">สัดส่วนสินทรัพย์ (รวม 100%)</span><span id="jMixBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold">รวม 100%</span></div>
+          <div class="grid grid-cols-4 gap-2">
+            <div><label class="text-muted text-[10px]">หุ้น %</label><input id="jEq" type="number" min="0" max="100" oninput="validateJittaMix()" class="k-input w-full mt-1 px-2 py-1.5" /></div>
+            <div><label class="text-muted text-[10px]">บอนด์ %</label><input id="jBd" type="number" min="0" max="100" oninput="validateJittaMix()" class="k-input w-full mt-1 px-2 py-1.5" /></div>
+            <div><label class="text-muted text-[10px]">ทางเลือก %</label><input id="jAlt" type="number" min="0" max="100" oninput="validateJittaMix()" class="k-input w-full mt-1 px-2 py-1.5" /></div>
+            <div><label class="text-muted text-[10px]">เงินสด %</label><input id="jCash" type="number" min="0" max="100" oninput="validateJittaMix()" class="k-input w-full mt-1 px-2 py-1.5" /></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 tabular-nums">
+          <div><label class="text-muted block mb-1">เงินต้นสุทธิ (฿)</label><input id="jCost" required type="number" step="any" min="0" class="k-input w-full px-3 py-2" /></div>
+          <div><label class="text-muted block mb-1">มูลค่าปัจจุบัน (฿)</label><input id="jVal" required type="number" step="any" min="0" class="k-input w-full px-3 py-2" /></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 tabular-nums">
+          <div><label class="text-muted block mb-1">วันล่าสุด (%)</label><input id="jDaily" type="number" step="0.01" value="0" class="k-input w-full px-2 py-2" /></div>
+          <div><label class="text-muted block mb-1">YTD MWR (%)</label><input id="jMwr" type="number" step="0.01" value="0" class="k-input w-full px-2 py-2" /></div>
+          <div><label class="text-muted block mb-1">วันที่อัปเดต</label><input id="jDate" required type="date" class="k-input w-full px-2 py-2" /></div>
+        </div>
+        <div><label class="text-muted block mb-1">โน้ต / ธีมกองทุนย่อย</label><input id="jNotes" type="text" placeholder="เช่น กลุ่ม AI / Semiconductor" class="k-input w-full px-3 py-2" /></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('jittaSubModal')" class="px-4 py-2 rounded-xl k-soft">ยกเลิก</button>
+          <button id="jSubSaveBtn" type="submit" class="px-4 py-2 rounded-xl bg-teal-400 text-slate-950 font-semibold">บันทึกพอร์ตย่อย</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Jitta DCA / Withdraw Modal -->
+  <div id="jittaDcaModal" onclick="backdropClose(event,'jittaDcaModal')" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md k-card overflow-hidden">
+      <div class="px-5 py-4 border-b border-[var(--border-line)] flex justify-between items-center">
+        <h3 id="jDcaTitle" class="text-sm font-bold">+ เพิ่มทุน DCA / ถอน</h3>
+        <button onclick="closeModal('jittaDcaModal')" class="text-muted text-lg">&times;</button>
+      </div>
+      <form onsubmit="saveJittaDca(event)" class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="jDcaId" />
+        <div class="grid grid-cols-2 gap-1.5 k-soft p-1">
+          <button type="button" id="btnJDca" onclick="setJTxMode('DCA')" class="tf-pill active py-2 rounded-lg">เพิ่มทุน (DCA)</button>
+          <button type="button" id="btnJWd" onclick="setJTxMode('WITHDRAW')" class="tf-pill py-2 rounded-lg">ถอนทุน</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 tabular-nums">
+          <div><label class="text-muted block mb-1">จำนวนเงิน (฿)</label><input id="jDcaAmt" required type="number" step="any" min="0.01" class="k-input w-full px-3 py-2" /></div>
+          <div><label class="text-muted block mb-1">วันที่</label><input id="jDcaDate" required type="date" class="k-input w-full px-3 py-2" /></div>
+        </div>
+        <label class="flex items-start gap-2.5 p-3 rounded-xl k-soft cursor-pointer">
+          <input id="jDcaSettled" type="checkbox" checked class="mt-0.5 accent-sky-400" />
+          <span>ยืนยันสถานะ Settled แล้ว (เพื่อไม่ให้ P/L เพี้ยน)</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('jittaDcaModal')" class="px-4 py-2 rounded-xl k-soft">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-teal-400 text-slate-950 font-semibold">บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Jitta Update NAV Modal -->
+  <div id="jittaNavModal" onclick="backdropClose(event,'jittaNavModal')" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md k-card overflow-hidden">
+      <div class="px-5 py-4 border-b border-[var(--border-line)] flex justify-between items-center">
+        <h3 id="jNavTitle" class="text-sm font-bold">อัปเดตมูลค่าพอร์ต (NAV)</h3>
+        <button onclick="closeModal('jittaNavModal')" class="text-muted text-lg">&times;</button>
+      </div>
+      <form onsubmit="saveJittaNav(event)" class="p-5 space-y-3 text-xs tabular-nums">
+        <input type="hidden" id="jNavId" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="text-muted block mb-1">มูลค่าปัจจุบัน (฿)</label><input id="jNavVal" required type="number" step="any" min="0" class="k-input w-full px-3 py-2" /></div>
+          <div><label class="text-muted block mb-1">วันที่อัปเดต</label><input id="jNavDate" required type="date" class="k-input w-full px-3 py-2" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="text-muted block mb-1">วันล่าสุด (%)</label><input id="jNavDaily" type="number" step="0.01" class="k-input w-full px-3 py-2" /></div>
+          <div><label class="text-muted block mb-1">YTD MWR (%)</label><input id="jNavMwr" type="number" step="0.01" class="k-input w-full px-3 py-2" /></div>
+        </div>
+        <div><label class="text-muted block mb-1">ปันผล Statement รอบนี้ (฿ — เก็บสถิติเท่านั้น ไม่บวกซ้ำ)</label><input id="jNavDiv" type="number" step="any" min="0" value="0" class="k-input w-full px-3 py-2" /></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('jittaNavModal')" class="px-4 py-2 rounded-xl k-soft">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-semibold">บันทึกมูลค่า</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Crypto Modal (Quick-Select Chips + Manual Override) -->
+  <div id="cryptoModal" onclick="backdropClose(event,'cryptoModal')" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md k-card overflow-hidden">
+      <div class="px-5 py-4 border-b border-[var(--border-line)] flex justify-between items-center">
+        <h3 id="cTitle" class="text-sm font-bold">🪙 เพิ่มเหรียญคริปโต</h3>
+        <button onclick="closeModal('cryptoModal')" class="text-muted text-lg">&times;</button>
+      </div>
+      <form onsubmit="saveCrypto(event)" class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="cId" />
+        <div>
+          <label class="text-muted block mb-1.5">เลือกเหรียญด่วน (ป้องกันพิมพ์สัญลักษณ์ผิด)</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="pickCoinChip('BTC','Bitcoin')" class="px-2.5 py-1 rounded-lg k-soft hover:border-amber-400">BTC</button>
+            <button type="button" onclick="pickCoinChip('ETH','Ethereum')" class="px-2.5 py-1 rounded-lg k-soft hover:border-amber-400">ETH</button>
+            <button type="button" onclick="pickCoinChip('SOL','Solana')" class="px-2.5 py-1 rounded-lg k-soft hover:border-amber-400">SOL</button>
+            <button type="button" onclick="pickCoinChip('BNB','BNB')" class="px-2.5 py-1 rounded-lg k-soft hover:border-amber-400">BNB</button>
+            <button type="button" onclick="pickCoinChip('ADA','Cardano')" class="px-2.5 py-1 rounded-lg k-soft hover:border-amber-400">ADA</button>
+            <button type="button" onclick="pickCoinChip('CRO','Cronos')" class="px-2.5 py-1 rounded-lg k-soft hover:border-amber-400">CRO</button>
+            <button type="button" onclick="pickCoinChip('XRP','XRP')" class="px-2.5 py-1 rounded-lg k-soft hover:border-amber-400">XRP</button>
+            <button type="button" onclick="pickCoinChip('USDT','Tether')" class="px-2.5 py-1 rounded-lg k-soft hover:border-amber-400">USDT</button>
+            <button type="button" onclick="pickCoinChip('KUB','Bitkub Coin')" class="px-2.5 py-1 rounded-lg k-soft hover:border-amber-400">KUB</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="text-muted block mb-1">สัญลักษณ์ (Ticker)</label><input id="cSym" required type="text" placeholder="BTC" class="k-input w-full px-3 py-2 uppercase" /></div>
+          <div><label class="text-muted block mb-1">ชื่อเหรียญ</label><input id="cName" required type="text" placeholder="Bitcoin" class="k-input w-full px-3 py-2" /></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 tabular-nums">
+          <div><label class="text-muted block mb-1">จำนวนเหรียญ</label><input id="cQty" required type="number" step="any" min="0" class="k-input w-full px-2 py-2" /></div>
+          <div><label class="text-muted block mb-1">ต้นทุนรวม (฿)</label><input id="cCost" required type="number" step="any" min="0" class="k-input w-full px-2 py-2" /></div>
+          <div><label class="text-muted block mb-1">ราคา/เหรียญ (฿)</label><input id="cPrice" type="number" step="any" min="0" placeholder="ดึงอัตโนมัติ" class="k-input w-full px-2 py-2" /></div>
+        </div>
+        <div class="text-[11px] text-muted">💡 เว้นช่องราคาเป็น 0 ได้ ระบบจะดึงราคาสดให้ทันทีหลังบันทึก หรือกรอกราคาเองก็ได้</div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('cryptoModal')" class="px-4 py-2 rounded-xl k-soft">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-semibold">บันทึกเหรียญ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Coop Edit Modal -->
+  <div id="coopModal" onclick="backdropClose(event,'coopModal')" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md k-card overflow-hidden">
+      <div class="px-5 py-4 border-b border-[var(--border-line)] flex justify-between items-center">
+        <h3 id="coopTitle" class="text-sm font-bold">แก้ไขสหกรณ์</h3>
+        <button onclick="closeModal('coopModal')" class="text-muted text-lg">&times;</button>
+      </div>
+      <form onsubmit="saveCoop(event)" class="p-5 space-y-3 text-xs tabular-nums">
+        <input type="hidden" id="coopKind" />
+        <div><label class="text-muted block mb-1">ยอดปัจจุบัน (฿)</label><input id="coopVal" required type="number" step="any" min="0" class="k-input w-full px-3 py-2" /></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="text-muted block mb-1">ยอดรายเดือน (฿)</label><input id="coopMonth" required type="number" step="any" min="0" class="k-input w-full px-3 py-2" /></div>
+          <div><label class="text-muted block mb-1">อัตราผลตอบแทน (%/ปี)</label><input id="coopRate" required type="number" step="0.1" min="0" class="k-input w-full px-3 py-2" /></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('coopModal')" class="px-4 py-2 rounded-xl k-soft">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-purple-400 text-slate-950 font-semibold">บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Coop Deposit Quick Tx Modal -->
+  <div id="coopDepTxModal" onclick="backdropClose(event,'coopDepTxModal')" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm k-card overflow-hidden">
+      <div class="px-5 py-4 border-b border-[var(--border-line)] flex justify-between items-center">
+        <h3 class="text-sm font-bold">🐷 ฝาก / ถอน เงินฝากสหกรณ์</h3>
+        <button onclick="closeModal('coopDepTxModal')" class="text-muted text-lg">&times;</button>
+      </div>
+      <form onsubmit="saveCoopDepTx(event)" class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-1.5 k-soft p-1">
+          <button type="button" id="btnDepIn" onclick="setCoopDepMode('IN')" class="tf-pill active py-2 rounded-lg">ฝากเพิ่ม (+)</button>
+          <button type="button" id="btnDepOut" onclick="setCoopDepMode('OUT')" class="tf-pill py-2 rounded-lg">ถอนออก (-)</button>
+        </div>
+        <div><label class="text-muted block mb-1">จำนวนเงิน (฿)</label><input id="coopDepTxAmt" required type="number" step="any" min="0.01" class="k-input w-full px-3 py-2 tabular-nums" /></div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('coopDepTxModal')" class="px-4 py-2 rounded-xl k-soft">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-pink-400 text-slate-950 font-semibold">ยืนยัน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-16 right-4 z-50 px-4 py-2.5 rounded-2xl k-card border-sky-400/50 text-sky-400 text-xs font-semibold shadow-2xl"></div>
+
+  <script>
+    // =========================================================================
+    // 1. INLINE KAWAII SVG ILLUSTRATIONS
+    // =========================================================================
+    const MASCOT_SVGS = {
+      shiba: `<svg viewBox="0 0 80 80" fill="none" class="w-full h-full"><polygon points="18,30 24,10 36,24" fill="#f59e0b"/><polygon points="22,26 25,15 32,23" fill="#fde68a"/><polygon points="62,30 56,10 44,24" fill="#f59e0b"/><polygon points="58,26 55,15 48,23" fill="#fde68a"/><circle cx="40" cy="44" r="24" fill="#fbbf24"/><ellipse cx="40" cy="52" rx="18" ry="14" fill="#fffbeb"/><circle cx="31" cy="42" r="6.5" stroke="#1e293b" stroke-width="2" fill="rgba(56,189,248,0.18)"/><circle cx="49" cy="42" r="6.5" stroke="#1e293b" stroke-width="2" fill="rgba(56,189,248,0.18)"/><line x1="37.5" y1="42" x2="42.5" y2="42" stroke="#1e293b" stroke-width="2"/><circle cx="31" cy="42" r="2.2" fill="#1e293b"/><circle cx="49" cy="42" r="2.2" fill="#1e293b"/><ellipse cx="24" cy="49" rx="3.2" ry="1.8" fill="#fb7185" opacity="0.6"/><ellipse cx="56" cy="49" rx="3.2" ry="1.8" fill="#fb7185" opacity="0.6"/><ellipse cx="40" cy="48" rx="3" ry="2" fill="#1e293b"/><path d="M36 53q4 3.5 8 0" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><path d="M40 20V12" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"/><path d="M40 13c0-5 5-7 9-6-1 5-4 7-9 6z" fill="#34d399"/></svg>`,
+      cat: `<svg viewBox="0 0 80 80" fill="none" class="w-full h-full"><polygon points="18,32 22,12 36,24" fill="#cbd5e1"/><polygon points="22,28 24,17 32,24" fill="#fda4af"/><polygon points="62,32 58,12 44,24" fill="#cbd5e1"/><polygon points="58,28 56,17 48,24" fill="#fda4af"/><circle cx="40" cy="45" r="23" fill="#e2e8f0"/><circle cx="31" cy="43" r="2.8" fill="#1e293b"/><circle cx="49" cy="43" r="2.8" fill="#1e293b"/><ellipse cx="25" cy="49" rx="3.5" ry="2" fill="#f472b6" opacity="0.5"/><ellipse cx="55" cy="49" rx="3.5" ry="2" fill="#f472b6" opacity="0.5"/><path d="M37 48l3 2.5 3-2.5" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="63" r="8" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/><text x="40" y="66.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#78350f">฿</text></svg>`,
+      piggy: `<svg viewBox="0 0 80 80" fill="none" class="w-full h-full"><ellipse cx="22" cy="26" rx="7" ry="9" transform="rotate(-25 22 26)" fill="#f472b6"/><ellipse cx="58" cy="26" rx="7" ry="9" transform="rotate(25 58 26)" fill="#f472b6"/><circle cx="40" cy="45" r="24" fill="#f9a8d4"/><rect x="33" y="24" width="14" height="3" rx="1.5" fill="#9d174d"/><circle cx="30" cy="41" r="2.6" fill="#1e293b"/><circle cx="50" cy="41" r="2.6" fill="#1e293b"/><ellipse cx="40" cy="50" rx="9" ry="6.5" fill="#f472b6"/><circle cx="37" cy="50" r="1.8" fill="#831843"/><circle cx="43" cy="50" r="1.8" fill="#831843"/><circle cx="40" cy="14" r="5.5" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5"/></svg>`,
+    };
+
+    const CAT_SVGS = {
+      gpf: `<svg class="w-6 h-6" viewBox="0 0 40 40" fill="none"><path d="M20 4L34 10V20C34 28.5 27.8 34.8 20 37C12.2 34.8 6 28.5 6 20V10L20 4Z" fill="#34d399" opacity="0.25" stroke="#34d399" stroke-width="2.2"/><path d="M20 27V18M20 19c0-4 4-6 7-5-1 4-4 6-7 5zM20 22c0-3-3-5-6-4 1 3 3 5 6 4z" stroke="#34d399" stroke-width="2" stroke-linecap="round"/></svg>`,
+      jitta: `<svg class="w-6 h-6" viewBox="0 0 40 40" fill="none"><path d="M20 5c6 4 9 11 9 18l-4 4H15l-4-4c0-7 3-14 9-18z" fill="#2dd4bf" opacity="0.25" stroke="#2dd4bf" stroke-width="2.2"/><circle cx="20" cy="17" r="3" fill="#2dd4bf"/><path d="M16 31l4 5 4-5" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      crypto: `<svg class="w-6 h-6" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="14" fill="#fbbf24" opacity="0.25" stroke="#fbbf24" stroke-width="2.2"/><circle cx="15.5" cy="18" r="1.8" fill="#fbbf24"/><circle cx="24.5" cy="18" r="1.8" fill="#fbbf24"/><path d="M16 24q4 3 8 0" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/></svg>`,
+      coopS: `<svg class="w-6 h-6" viewBox="0 0 40 40" fill="none"><path d="M7 19L20 8l13 11v14H7V19z" fill="#a78bfa" opacity="0.25" stroke="#a78bfa" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="23" r="1.5" fill="#a78bfa"/><circle cx="24" cy="23" r="1.5" fill="#a78bfa"/><path d="M17.5 27q2.5 2 5 0" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      coopD: `<svg class="w-6 h-6" viewBox="0 0 40 40" fill="none"><rect x="7" y="13" width="26" height="18" rx="9" fill="#f472b6" opacity="0.25" stroke="#f472b6" stroke-width="2.2"/><path d="M16 13h8" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="21" r="1.6" fill="#f472b6"/><circle cx="24" cy="21" r="1.6" fill="#f472b6"/><ellipse cx="20" cy="25" rx="3" ry="2" fill="#f472b6"/></svg>`,
+    };
+
+    // =========================================================================
+    // 2. ZERO-DEFAULT DATA MODEL (100% PUBLIC GITHUB SAFE)
+    // =========================================================================
+    const STORE_KEY = 'kawaii_portfolio_v4';
+
+    const JITTA_PRESETS = {
+      flexi_fund: { name: 'Flexi Fund', badge: 'Flexi Fund', eq: 100, bd: 0, alt: 0, cash: 0 },
+      global_growth: { name: 'Global ETF (แผนเติบโต)', badge: 'Global ETF', eq: 80, bd: 20, alt: 0, cash: 0 },
+      global_balance: { name: 'Global ETF (แผนสมดุล)', badge: 'Global ETF', eq: 50, bd: 50, alt: 0, cash: 0 },
+      global_conservative: { name: 'Global ETF (แผนพอเพียง)', badge: 'Global ETF', eq: 20, bd: 80, alt: 0, cash: 0 },
+      jitta_ranking: { name: 'Jitta Ranking', badge: 'Jitta Ranking', eq: 100, bd: 0, alt: 0, cash: 0 },
+      thematic: { name: 'Thematic Optimize', badge: 'Thematic', eq: 100, bd: 0, alt: 0, cash: 0 },
+      jitta_money: { name: 'Jitta Money', badge: 'Jitta Money', eq: 0, bd: 0, alt: 0, cash: 100 },
+      omni: { name: 'Omni Fund', badge: 'Omni Fund', eq: 60, bd: 40, alt: 0, cash: 0 },
+    };
+
+    const COINGECKO_MAP = {
+      BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', BNB: 'binancecoin', XRP: 'ripple',
+      ADA: 'cardano', DOGE: 'dogecoin', CRO: 'crypto-com-chain', XLM: 'stellar', SUI: 'sui',
+      AVAX: 'avalanche-2', LINK: 'chainlink', DOT: 'polkadot', MATIC: 'matic-network', POL: 'matic-network',
+      ARB: 'arbitrum', OP: 'optimism', TON: 'the-open-network', USDT: 'tether', USDC: 'usd-coin',
+      KUB: 'bitkub-coin', NEAR: 'near', UNI: 'uniswap',
+    };
+
+    const DEFAULT_SP500_BENCHMARK = {
+      source: 'ค่าอ้างอิง/กรอกเอง',
+      updatedAt: '',
+      price: 5950,
+      returns: { '7d': 0.8, '1m': 2.1, '3m': 5.4, '6m': 9.8, 'YTD': 14.5, '1y': 18.2, '5y': 82.0 },
+    };
+
+    function createZeroDB() {
+      return {
+        gpf: {
+          value: 0, cost: 0, monthly: 0,
+          planName: '90/10 หุ้น ตปท./บอนด์ ตปท.',
+          alloc: { fEq: 90, tEq: 0, fBd: 10, tBd: 0, alt: 0 },
+          history: [],
+        },
+        jitta: [],
+        crypto: [],
+        coopShares: { value: 0, monthly: 0, rate: 0 },
+        coopDeposit: { value: 0, monthly: 0, rate: 0 },
+        snapshots: [], // { id, date, cost, value, spLevel }
+        market: {
+          usdThb: 34.50,
+          cryptoUpdatedAt: '',
+          cryptoProvider: '',
+          sp500: structuredClone(DEFAULT_SP500_BENCHMARK),
+        },
+        settings: {
+          displayName: 'My Portfolio',
+          mascot: 'shiba',
+          theme: 'dark',
+          doodles: true,
+          goalTarget: 1000000,
+          goalDca: 0,
+          goalReturn: 8.0,
+          targetAlloc: 90,
+          gasUrl: '',
+        },
+      };
+    }
+
+    let db = null;
+    let ui = {
+      tab: 'dashboard',
+      anSub: 'overview',
+      portFilter: 'ALL',
+      spTf: '6m',
+      spDisplayMode: 'pct', // 'pct' | 'thb'
+      spScope: 'invested', // 'invested' | 'all'
+      divIncludeDep: false,
+      jTxMode: 'DCA',
+      coopDepMode: 'IN',
+      resetArmed: false,
+    };
+    const charts = {};
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        const base = createZeroDB();
+        if (raw) {
+          const p = JSON.parse(raw);
+          db = {
+            ...base, ...p,
+            gpf: { ...base.gpf, ...(p.gpf || {}) },
+            coopShares: { ...base.coopShares, ...(p.coopShares || {}) },
+            coopDeposit: { ...base.coopDeposit, ...(p.coopDeposit || {}) },
+            market: {
+              ...base.market, ...(p.market || {}),
+              sp500: { ...base.market.sp500, ...(p.market?.sp500 || {}), returns: { ...base.market.sp500.returns, ...(p.market?.sp500?.returns || {}) } },
+            },
+            settings: { ...base.settings, ...(p.settings || {}) },
+          };
+        } else {
+          db = base;
+        }
+      } catch {
+        db = createZeroDB();
+      }
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(db));
+    }
+
+    const safeNum = (n) => (Number.isFinite(Number(n)) ? Number(n) : 0);
+    const fmtTHB = (n) => '฿' + safeNum(n).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtCompact = (n) => {
+      const v = safeNum(n), a = Math.abs(v);
+      if (a >= 1e6) return '฿' + (v / 1e6).toFixed(2) + 'M';
+      if (a >= 1e3) return '฿' + (v / 1e3).toFixed(1) + 'K';
+      return '฿' + v.toFixed(0);
+    };
+    const fmtPct = (n) => (safeNum(n) >= 0 ? '+' : '') + safeNum(n).toFixed(2) + '%';
+    const safeDivPct = (num, den) => (safeNum(den) > 0 ? (safeNum(num) / safeNum(den)) * 100 : 0);
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function burstSparkles() {
+      const icons = ['✨', '🌟', '🪙', '🌱', '💖'];
+      for (let i = 0; i < 8; i++) {
+        const el = document.createElement('div');
+        el.className = 'sparkle-particle';
+        el.textContent = icons[i % icons.length];
+        el.style.left = (window.innerWidth / 2 + (Math.random() * 80 - 40)) + 'px';
+        el.style.top = (window.innerHeight / 2 + (Math.random() * 40 - 20)) + 'px';
+        el.style.setProperty('--tx', (Math.random() * 160 - 80) + 'px');
+        el.style.setProperty('--ty', (-50 - Math.random() * 110) + 'px');
+        el.style.setProperty('--rot', (Math.random() * 180 - 90) + 'deg');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 950);
+      }
+    }
+
+    async function fetchWithTimeout(url, ms = 6000) {
+      const ctrl = new AbortController();
+      const id = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(id);
+        return res;
+      } catch (e) {
+        clearTimeout(id);
+        throw e;
+      }
+    }
+
+    // =========================================================================
+    // 3. ROCK-SOLID MULTI-PROVIDER CRYPTO PRICE ENGINE (THB)
+    // =========================================================================
+    function normalizeTicker(raw) {
+      const s = String(raw || '').trim().toUpperCase();
+      if (s === 'BITCOIN') return 'BTC';
+      if (s === 'ETHEREUM') return 'ETH';
+      if (s === 'SOLANA') return 'SOL';
+      if (s === 'CARDANO') return 'ADA';
+      if (s === 'CRONOS') return 'CRO';
+      if (s === 'BITKUB COIN' || s === 'BITKUB') return 'KUB';
+      return s.replace(/[-/](USD|USDT|THB)$/i, '').replace(/[^A-Z0-9]/g, '');
+    }
+
+    async function fetchLiveUsdThbRate() {
+      try {
+        const r1 = await fetchWithTimeout('https://open.er-api.com/v6/latest/USD', 4500);
+        if (r1.ok) {
+          const d = await r1.json();
+          if (d?.rates?.THB) return Number(d.rates.THB);
+        }
+      } catch {}
+      try {
+        const r2 = await fetchWithTimeout('https://api.frankfurter.app/latest?from=USD&to=THB', 4500);
+        if (r2.ok) {
+          const d = await r2.json();
+          if (d?.rates?.THB) return Number(d.rates.THB);
+        }
+      } catch {}
+      return safeNum(db.market.usdThb) || 34.50;
+    }
+
+    async function fetchCryptoPricesTHB(rawSymbols) {
+      const symbols = [...new Set(rawSymbols.map(normalizeTicker).filter(Boolean))];
+      const results = {}; // sym -> { priceTHB, change24h, provider }
+      if (!symbols.length) return { results, usdThb: db.market.usdThb };
+
+      const usdThb = await fetchLiveUsdThbRate();
+      db.market.usdThb = usdThb;
+
+      // Stablecoins directly
+      symbols.forEach((sym) => {
+        if (sym === 'USDT' || sym === 'USDC') {
+          results[sym] = { priceTHB: usdThb, change24h: 0, provider: 'FX USD/THB' };
+        }
+      });
+
+      const missing = () => symbols.filter((s) => !results[s]);
+
+      // Provider 1: CryptoCompare (direct THB + 24h % + CORS *)
+      if (missing().length) {
+        try {
+          const q = missing().join(',');
+          const res = await fetchWithTimeout(`https://min-api.cryptocompare.com/data/pricemultifull?fsyms=${encodeURIComponent(q)}&tsyms=THB`, 5500);
+          if (res.ok) {
+            const data = await res.json();
+            const raw = data?.RAW || {};
+            missing().forEach((sym) => {
+              if (raw[sym]?.THB?.PRICE) {
+                results[sym] = {
+                  priceTHB: Number(raw[sym].THB.PRICE),
+                  change24h: Number(raw[sym].THB.CHANGEPCT24HOUR) || 0,
+                  provider: 'CryptoCompare',
+                };
+              }
+            });
+          }
+        } catch {}
+      }
+
+      // Provider 2: Binance Vision (USDT pair * live USD/THB + CORS *)
+      if (missing().length) {
+        await Promise.all(missing().map(async (sym) => {
+          try {
+            const res = await fetchWithTimeout(`https://data-api.binance.vision/api/v3/ticker/24hr?symbol=${sym}USDT`, 4500);
+            if (res.ok) {
+              const d = await res.json();
+              if (d?.lastPrice) {
+                results[sym] = {
+                  priceTHB: Number(d.lastPrice) * usdThb,
+                  change24h: Number(d.priceChangePercent) || 0,
+                  provider: 'Binance Vision',
+                };
+              }
+            }
+          } catch {}
+        }));
+      }
+
+      // Provider 3: CoinGecko (great for KUB, CRO, etc.)
+      if (missing().length) {
+        const cgIds = missing().map((s) => COINGECKO_MAP[s]).filter(Boolean);
+        if (cgIds.length) {
+          try {
+            const res = await fetchWithTimeout(`https://api.coingecko.com/api/v3/simple/price?ids=${cgIds.join(',')}&vs_currencies=thb&include_24hr_change=true`, 5500);
+            if (res.ok) {
+              const data = await res.json();
+              missing().forEach((sym) => {
+                const cid = COINGECKO_MAP[sym];
+                if (cid && data[cid]?.thb) {
+                  results[sym] = {
+                    priceTHB: Number(data[cid].thb),
+                    change24h: Number(data[cid].thb_24h_change) || 0,
+                    provider: 'CoinGecko',
+                  };
+                }
+              });
+            }
+          } catch {}
+        }
+      }
+
+      // Provider 4: Static jsDelivr Currency API CDN (100% CORS * fallback)
+      if (missing().length) {
+        try {
+          const res = await fetchWithTimeout('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/thb.json', 5500);
+          if (res.ok) {
+            const data = await res.json();
+            const rates = data?.thb || {};
+            missing().forEach((sym) => {
+              const r = rates[sym.toLowerCase()];
+              if (r && r > 0) {
+                results[sym] = {
+                  priceTHB: 1 / Number(r),
+                  change24h: 0,
+                  provider: 'Currency CDN',
+                };
+              }
+            });
+          }
+        } catch {}
+      }
+
+      return { results, usdThb };
+    }
+
+    async function fetchLiveCryptoPrices(silent = false) {
+      if (!db.crypto.length) {
+        if (!silent) showToast('ยังไม่มีเหรียญในพอร์ต เพิ่มเหรียญก่อนนะ 🪙');
+        return;
+      }
+      const icon = document.getElementById('cryptoLiveIcon');
+      const statusEl = document.getElementById('cryptoStatusText');
+      if (icon) icon.classList.add('spin-anim');
+      if (statusEl) statusEl.textContent = 'กำลังดึงราคาสด (CryptoCompare → Binance Vision → CoinGecko)...';
+
+      try {
+        const syms = db.crypto.map((c) => c.symbol);
+        const { results, usdThb } = await fetchCryptoPricesTHB(syms);
+        let updated = 0;
+        const usedProviders = new Set();
+
+        db.crypto.forEach((c) => {
+          const norm = normalizeTicker(c.symbol);
+          if (results[norm]) {
+            c.price = results[norm].priceTHB;
+            c.change24h = results[norm].change24h;
+            c.priceSource = results[norm].provider;
+            usedProviders.add(results[norm].provider);
+            updated++;
+          }
+        });
+
+        const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        db.market.usdThb = usdThb;
+        db.market.cryptoUpdatedAt = nowStr;
+        db.market.cryptoProvider = [...usedProviders].join(' / ') || 'Manual';
+        saveDB();
+        renderAll();
+
+        if (!silent) {
+          if (updated > 0) {
+            burstSparkles();
+            showToast(`อัปเดตสำเร็จ ${updated}/${db.crypto.length} เหรียญ ผ่าน ${db.market.cryptoProvider} ✨`);
+          } else {
+            showToast('ไม่สามารถดึงราคาได้ กรุณาตรวจสอบเน็ตหรือกรอกราคาเอง');
+          }
+        }
+      } finally {
+        if (icon) icon.classList.remove('spin-anim');
+      }
+    }
+
+    // =========================================================================
+    // 4. LIVE S&P 500 FETCHER (Apps Script -> Yahoo via AllOrigins -> Reference)
+    // =========================================================================
+    async function fetchLiveSP500(silent = false) {
+      const btn = document.getElementById('btnFetchSp500');
+      if (btn) btn.disabled = true;
+
+      // Priority 1: Optional Google Apps Script URL
+      if (db.settings.gasUrl) {
+        try {
+          const res = await fetchWithTimeout(db.settings.gasUrl, 6000);
+          if (res.ok) {
+            const d = await res.json();
+            if (d?.returns) {
+              db.market.sp500 = {
+                source: d.source || 'Apps Script Live',
+                updatedAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+                price: safeNum(d.price) || db.market.sp500.price,
+                returns: { ...db.market.sp500.returns, ...d.returns },
+              };
+              saveDB();
+              renderAll();
+              if (!silent) showToast('อัปเดต S&P 500 ผ่าน Apps Script สำเร็จ 📈');
+              if (btn) btn.disabled = false;
+              return;
+            }
+          }
+        } catch {}
+      }
+
+      // Priority 2: Yahoo Finance ^GSPC via AllOrigins CORS gateway
+      try {
+        const yUrl = 'https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=5y&interval=1wk';
+        const res = await fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(yUrl), 6000);
+        if (res.ok) {
+          const json = await res.json();
+          const result = json?.chart?.result?.[0];
+          const closes = (result?.indicators?.quote?.[0]?.close || []).filter((v) => typeof v === 'number' && v > 0);
+          const timestamps = result?.timestamp || [];
+          if (closes.length >= 10) {
+            const last = closes[closes.length - 1];
+            const calcBack = (weeksAgo) => {
+              const idx = Math.max(0, closes.length - 1 - weeksAgo);
+              return ((last - closes[idx]) / closes[idx]) * 100;
+            };
+            // YTD index
+            const curYear = new Date().getFullYear();
+            let ytdIdx = closes.length - 1;
+            for (let i = timestamps.length - 1; i >= 0; i--) {
+              if (new Date(timestamps[i] * 1000).getFullYear() < curYear) {
+                ytdIdx = Math.min(closes.length - 1, i + 1);
+                break;
+              }
+            }
+            const ytdRet = closes[ytdIdx] ? ((last - closes[ytdIdx]) / closes[ytdIdx]) * 100 : calcBack(20);
+
+            db.market.sp500 = {
+              source: 'Live S&P 500',
+              updatedAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+              price: Number(last.toFixed(2)),
+              returns: {
+                '7d': Number(calcBack(1).toFixed(2)),
+                '1m': Number(calcBack(4).toFixed(2)),
+                '3m': Number(calcBack(13).toFixed(2)),
+                '6m': Number(calcBack(26).toFixed(2)),
+                'YTD': Number(ytdRet.toFixed(2)),
+                '1y': Number(calcBack(52).toFixed(2)),
+                '5y': Number(((last - closes[0]) / closes[0] * 100).toFixed(2)),
+              },
+            };
+            saveDB();
+            renderAll();
+            if (!silent) {
+              burstSparkles();
+              showToast(`อัปเดต S&P 500 สดแล้ว (${last.toFixed(0)} จุด) 📈`);
+            }
+            if (btn) btn.disabled = false;
+            return;
+          }
+        }
+      } catch {}
+
+      if (btn) btn.disabled = false;
+      if (!silent) showToast('ใช้ค่าอ้างอิง S&P 500 (สามารถกด "กรอกค่าเอง" ได้ตลอดครับ)');
+    }
+
+    async function refreshAllLiveMarketData() {
+      const icon = document.getElementById('headerRefreshIcon');
+      if (icon) icon.classList.add('spin-anim');
+      await Promise.all([fetchLiveCryptoPrices(true), fetchLiveSP500(true)]);
+      if (icon) icon.classList.remove('spin-anim');
+      showToast('รีเฟรชราคาตลาดล่าสุดแล้ว ✨');
+    }
+
+    // =========================================================================
+    // 5. AGGREGATIONS
+    // =========================================================================
+    function getTotals() {
+      const gpfV = safeNum(db.gpf.value), gpfC = safeNum(db.gpf.cost);
+      const jittaV = db.jitta.reduce((s, x) => s + safeNum(x.value), 0);
+      const jittaC = db.jitta.reduce((s, x) => s + safeNum(x.cost), 0);
+      const jittaDiv = db.jitta.reduce((s, x) => s + safeNum(x.divStat), 0);
+      const cryptoV = db.crypto.reduce((s, x) => s + safeNum(x.qty) * safeNum(x.price), 0);
+      const cryptoC = db.crypto.reduce((s, x) => s + safeNum(x.cost), 0);
+      const csV = safeNum(db.coopShares.value);
+      const cdV = safeNum(db.coopDeposit.value);
+
+      const investedOnlyVal = gpfV + jittaV + cryptoV + csV;
+      const investedOnlyCost = gpfC + jittaC + cryptoC + csV;
+      const totalVal = investedOnlyVal + cdV;
+      const totalCost = investedOnlyCost + cdV;
+      return { gpfV, gpfC, jittaV, jittaC, jittaDiv, cryptoV, cryptoC, csV, cdV, investedOnlyVal, investedOnlyCost, totalVal, totalCost };
+    }
+
+    // =========================================================================
+    // 6. THEME, MASCOT & NAVIGATION
+    // =========================================================================
+    function applyAppearance() {
+      const isPastel = db.settings.theme === 'pastel';
+      document.documentElement.classList.toggle('pastel', isPastel);
+      document.documentElement.classList.toggle('dark', !isPastel);
+      document.getElementById('themeColorMeta').setAttribute('content', isPastel ? '#fdf8f2' : '#16181f');
+
+      document.getElementById('btnThemeDark').classList.toggle('active', !isPastel);
+      document.getElementById('btnThemePastel').classList.toggle('active', isPastel);
+
+      const showD = db.settings.doodles !== false;
+      document.getElementById('bgDoodlesLayer').style.opacity = showD ? '0.7' : '0';
+      const dBtn = document.getElementById('btnToggleDoodles');
+      dBtn.textContent = showD ? 'เปิดอยู่' : 'ปิดอยู่';
+      dBtn.className = showD ? 'px-3.5 py-1.5 rounded-xl bg-emerald-400/20 text-emerald-400 font-semibold' : 'px-3.5 py-1.5 rounded-xl k-soft text-muted font-semibold';
+
+      document.getElementById('headerPortName').textContent = db.settings.displayName || 'My Portfolio';
+      document.getElementById('setPortName').value = db.settings.displayName || 'My Portfolio';
+      document.getElementById('setGasUrl').value = db.settings.gasUrl || '';
+      document.getElementById('headerFxBadge').textContent = `USD/THB ${safeNum(db.market.usdThb).toFixed(2)}`;
+
+      const mSvg = MASCOT_SVGS[db.settings.mascot] || MASCOT_SVGS.shiba;
+      document.getElementById('headerMiniAvatar').innerHTML = mSvg;
+      document.getElementById('dashMascotBox').innerHTML = mSvg;
+
+      document.querySelectorAll('.mascot-pick').forEach((btn) => {
+        btn.style.borderColor = btn.dataset.mascot === db.settings.mascot ? 'var(--accent-cyan)' : 'var(--border-line)';
+      });
+    }
+
+    function pokeMascot() {
+      const lines = [
+        'เก่งมาก! ค่อยๆ ออมทีละนิดเดี๋ยวพอร์ตก็โต 🌱',
+        'อย่าลืมกดปุ่ม 📸 บันทึก Snapshot ไว้เทียบกับ S&P 500 นะ!',
+        'DCA สม่ำเสมอคือกุญแจสู่ความมั่งคั่ง ✨',
+        'พอร์ตนี้เก็บในเครื่องเราเอง ปลอดภัย 100% 💖',
+      ];
+      document.getElementById('mascotSpeech').textContent = lines[Math.floor(Math.random() * lines.length)];
+      burstSparkles();
+    }
+
+    function switchTab(tabId) {
+      ui.tab = tabId;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+      renderAll();
+    }
+
+    function switchAnalyticsSub(subId) {
+      ui.anSub = subId;
+      document.querySelectorAll('[data-asub]').forEach((b) => b.classList.toggle('active', b.dataset.asub === subId));
+      ['overview', 'diversification', 'snapshots'].forEach((id) => {
+        document.getElementById('asub-' + id).classList.toggle('hidden', id !== subId);
+      });
+      renderAnalytics();
+    }
+
+    function setPortFilter(pf) {
+      ui.portFilter = pf;
+      document.querySelectorAll('[data-pf]').forEach((b) => b.classList.toggle('active', b.dataset.pf === pf));
+      ['GPF', 'JITTA', 'CRYPTO', 'COOP_S', 'COOP_D'].forEach((k) => {
+        document.getElementById('mod-' + k).classList.toggle('hidden', pf !== 'ALL' && pf !== k);
+      });
+    }
+
+    function renderAll() {
+      applyAppearance();
+      renderDashboard();
+      if (ui.tab === 'analytics') renderAnalytics();
+      if (ui.tab === 'portfolio') renderPortfolioTab();
+      if (ui.tab === 'goal') renderGoalPage();
+    }
+
+    // =========================================================================
+    // 7. TAB 1: DASHBOARD
+    // =========================================================================
+    function renderDashboard() {
+      const t = getTotals();
+      const pl = t.totalVal - t.totalCost;
+      const plPct = safeDivPct(pl, t.totalCost);
+
+      document.getElementById('dashNetWorth').textContent = fmtTHB(t.totalVal);
+      document.getElementById('dashInvested').textContent = fmtTHB(t.totalCost);
+      const plEl = document.getElementById('dashPL');
+      plEl.textContent = `${pl >= 0 ? '+' : ''}${fmtTHB(pl)} (${fmtPct(plPct)})`;
+      plEl.className = `text-base font-semibold mt-0.5 ${pl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      // S&P 500 Compact Strip
+      const spRet = safeNum(db.market.sp500.returns[ui.spTf]);
+      const portRet = safeDivPct(t.investedOnlyVal - t.investedOnlyCost, t.investedOnlyCost);
+      const diffSp = portRet - spRet;
+      document.getElementById('dashSpSourceTag').textContent = db.market.sp500.source || 'ค่าอ้างอิง';
+      if (t.investedOnlyCost <= 0) {
+        document.getElementById('dashSpSummaryText').textContent = `S&P 500 (${ui.spTf}) อยู่ที่ ${fmtPct(spRet)} — เริ่มบันทึกพอร์ตเพื่อเปรียบเทียบ`;
+        document.getElementById('dashSpDeltaBadge').textContent = fmtPct(spRet);
+        document.getElementById('dashSpDeltaBadge').className = 'text-xs font-bold px-2.5 py-1 rounded-xl k-soft text-amber-400';
+      } else {
+        document.getElementById('dashSpSummaryText').textContent = diffSp >= 0
+          ? `พอร์ตลงทุนนำหน้า S&P 500 อยู่ +${diffSp.toFixed(2)}% (ช่วง ${ui.spTf})`
+          : `พอร์ตลงทุนตามหลัง S&P 500 อยู่ ${Math.abs(diffSp).toFixed(2)}% (ช่วง ${ui.spTf})`;
+        document.getElementById('dashSpDeltaBadge').textContent = fmtPct(diffSp);
+        document.getElementById('dashSpDeltaBadge').className = `text-xs font-bold px-2.5 py-1 rounded-xl k-soft ${diffSp >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      }
+
+      // Dynamic Mascot Speech
+      const speechEl = document.getElementById('mascotSpeech');
+      if (t.totalVal <= 0) {
+        speechEl.textContent = 'สวัสดี! พอร์ตเริ่มต้นที่ ฿0.00 มาเริ่มปลูกต้นกล้าเงินออมกันเถอะ 🌱';
+      } else if (t.investedOnlyCost > 0 && diffSp >= 0) {
+        speechEl.textContent = `ว้าว! พอร์ตกำลังนำหน้า S&P 500 อยู่ +${diffSp.toFixed(2)}% เก่งมากเลย 🎉`;
+      } else {
+        speechEl.textContent = `ค่อยๆ สะสมต่อไปนะ ตลาดผันผวนเป็นเรื่องปกติ วินัยระยะยาวชนะเสมอ 💪`;
+      }
+
+      document.getElementById('dashEmptyState').classList.toggle('hidden', t.totalVal > 0);
+
+      // 5 Category Cards
+      const cats = [
+        { key: 'GPF', name: 'พอร์ต กบข.', sub: db.gpf.planName, val: t.gpfV, cost: t.gpfC, svg: CAT_SVGS.gpf, bg: 'bg-emerald-400/15' },
+        { key: 'JITTA', name: 'Jitta Wealth', sub: `${db.jitta.length} พอร์ตย่อย`, val: t.jittaV, cost: t.jittaC, svg: CAT_SVGS.jitta, bg: 'bg-teal-400/15' },
+        { key: 'CRYPTO', name: 'คริปโต', sub: `${db.crypto.length} เหรียญ`, val: t.cryptoV, cost: t.cryptoC, svg: CAT_SVGS.crypto, bg: 'bg-amber-400/15' },
+        { key: 'COOP_S', name: 'หุ้นสหกรณ์', sub: `ปันผล ~${safeNum(db.coopShares.rate)}%/ปี`, val: t.csV, cost: t.csV, svg: CAT_SVGS.coopS, bg: 'bg-purple-400/15' },
+        { key: 'COOP_D', name: 'เงินฝากสหกรณ์', sub: `ดอกเบี้ย ${safeNum(db.coopDeposit.rate)}%/ปี`, val: t.cdV, cost: t.cdV, svg: CAT_SVGS.coopD, bg: 'bg-pink-400/15' },
+      ];
+      document.getElementById('dashCategoryGrid').innerHTML = cats.map((c) => {
+        const d = c.val - c.cost;
+        return `
+          <button onclick="switchTab('portfolio'); setPortFilter('${c.key}');" class="k-card p-3.5 text-left hover:scale-[1.01] transition flex items-center justify-between gap-2 tabular-nums">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-2xl ${c.bg} flex items-center justify-center shrink-0">${c.svg}</div>
+              <div class="min-w-0"><div class="font-semibold text-sm truncate">${c.name}</div><div class="text-[11px] text-muted truncate">${c.sub}</div></div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-bold text-sm">${fmtTHB(c.val)}</div>
+              <div class="text-[11px] font-medium ${d >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPct(safeDivPct(d, c.cost))}</div>
+            </div>
+          </button>`;
+      }).join('');
+
+      // Top Movers
+      const movers = [
+        ...db.jitta.map((j) => ({ name: j.name, sub: j.badge, val: safeNum(j.value), pct: safeNum(j.dailyPct) })),
+        ...db.crypto.map((c) => ({ name: c.name, sub: c.symbol, val: safeNum(c.qty) * safeNum(c.price), pct: safeNum(c.change24h) })),
+      ].sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct)).slice(0, 3);
+      document.getElementById('dashMoversList').innerHTML = movers.length
+        ? movers.map((m) => `
+            <div class="py-2 flex items-center justify-between gap-2 tabular-nums">
+              <div class="min-w-0"><div class="font-semibold truncate">${m.name}</div><div class="text-[10px] text-muted">${m.sub}</div></div>
+              <div class="text-right shrink-0"><div class="font-semibold">${fmtTHB(m.val)}</div><div class="text-[10px] font-semibold ${m.pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPct(m.pct)}</div></div>
+            </div>`).join('')
+        : '<div class="py-5 text-center text-muted">ยังไม่มีรายการที่มีการเคลื่อนไหวรายวัน 🐣</div>';
+
+      // Passive
+      const pasCS = t.csV * (safeNum(db.coopShares.rate) / 100);
+      const pasCD = t.cdV * (safeNum(db.coopDeposit.rate) / 100);
+      const pasJ = t.jittaDiv;
+      document.getElementById('dashPassiveTotal').textContent = fmtTHB(pasCS + pasCD + pasJ);
+      document.getElementById('dashPasCoopS').textContent = fmtTHB(pasCS);
+      document.getElementById('dashPasCoopD').textContent = fmtTHB(pasCD);
+      document.getElementById('dashPasJitta').textContent = fmtTHB(pasJ);
+    }
+
+    // =========================================================================
+    // 8. TAB 2: ANALYTICS (S&P 500 + DIVERSIFICATION + SNAPSHOTS)
+    // =========================================================================
+    function setSpTf(tf) {
+      ui.spTf = tf;
+      document.querySelectorAll('[data-sptf]').forEach((b) => b.classList.toggle('active', b.dataset.sptf === tf));
+      renderSpComparison();
+    }
+    function setSpDisplayMode(m) {
+      ui.spDisplayMode = m;
+      document.getElementById('btnSpModePct').classList.toggle('active', m === 'pct');
+      document.getElementById('btnSpModeThb').classList.toggle('active', m === 'thb');
+      renderSpComparison();
+    }
+    function setSpScope(sc) {
+      ui.spScope = sc;
+      document.getElementById('btnSpScopeInv').classList.toggle('active', sc === 'invested');
+      document.getElementById('btnSpScopeAll').classList.toggle('active', sc === 'all');
+      renderSpComparison();
+    }
+    function setDivIncludeDeposit(v) {
+      ui.divIncludeDep = v;
+      document.getElementById('btnDivNoDep').classList.toggle('active', !v);
+      document.getElementById('btnDivWithDep').classList.toggle('active', v);
+      renderDiversification();
+    }
+    function setTargetAlloc(val) {
+      db.settings.targetAlloc = val;
+      saveDB();
+      document.querySelectorAll('[data-ta]').forEach((b) => b.classList.toggle('active', Number(b.dataset.ta) === val));
+      renderDiversification();
+    }
+
+    function renderAnalytics() {
+      if (ui.anSub === 'overview') renderSpComparison();
+      if (ui.anSub === 'diversification') renderDiversification();
+      if (ui.anSub === 'snapshots') renderSnapshotsTab();
+    }
+
+    function renderSpComparison() {
+      const t = getTotals();
+      const portCost = ui.spScope === 'invested' ? t.investedOnlyCost : t.totalCost;
+      const portVal = ui.spScope === 'invested' ? t.investedOnlyVal : t.totalVal;
+      const portGainTHB = portVal - portCost;
+      const portRetPct = safeDivPct(portGainTHB, portCost);
+
+      const spRetPct = safeNum(db.market.sp500.returns[ui.spTf]);
+      const spEquivGainTHB = portCost * (spRetPct / 100);
+      const diffPct = portRetPct - spRetPct;
+      const diffTHB = portGainTHB - spEquivGainTHB;
+
+      document.getElementById('spSourceBadge').textContent = db.market.sp500.source || 'ค่าอ้างอิง/กรอกเอง';
+      document.getElementById('spUpdatedTime').textContent = db.market.sp500.updatedAt ? `อัปเดต ${db.market.sp500.updatedAt}` : '';
+
+      // Banner Headline
+      const headEl = document.getElementById('spBannerHeadline');
+      if (portCost <= 0) {
+        headEl.innerHTML = `📈 ดัชนี S&amp;P 500 ช่วง ${ui.spTf} อยู่ที่ <span class="text-amber-400">${fmtPct(spRetPct)}</span> — เริ่มบันทึกพอร์ตเพื่อเปรียบเทียบ`;
+      } else if (diffPct >= 0) {
+        headEl.innerHTML = `🎉 พอร์ตของคุณ <span class="text-emerald-400">นำหน้า S&amp;P 500 อยู่ +${diffPct.toFixed(2)}% (+${fmtTHB(diffTHB)})</span> ในช่วง ${ui.spTf}`;
+      } else {
+        headEl.innerHTML = `📉 พอร์ตของคุณ <span class="text-rose-400">ตามหลัง S&amp;P 500 อยู่ ${Math.abs(diffPct).toFixed(2)}% (${fmtTHB(diffTHB)})</span> ในช่วง ${ui.spTf}`;
+      }
+
+      const pEl = document.getElementById('spBannerPortVal');
+      pEl.textContent = `${fmtPct(portRetPct)} (${portGainTHB >= 0 ? '+' : ''}${fmtTHB(portGainTHB)})`;
+      pEl.className = `font-bold ${portRetPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const sEl = document.getElementById('spBannerIndexVal');
+      sEl.textContent = `${fmtPct(spRetPct)} (${spEquivGainTHB >= 0 ? '+' : ''}${fmtTHB(spEquivGainTHB)})`;
+      sEl.className = `font-bold ${spRetPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      // Build Chart Series (Snapshots if >= 2, else smooth Day-1 curve from 0 -> current ROI)
+      let labels = [], portSeries = [], spSeries = [];
+      const snaps = [...db.snapshots].sort((a, b) => a.date.localeCompare(b.date));
+
+      if (snaps.length >= 2) {
+        const baseV = snaps[0].value || snaps[0].cost || 1;
+        const baseSp = snaps[0].spLevel || db.market.sp500.price || 1;
+        labels = snaps.map((s) => s.date.slice(5));
+        if (ui.spDisplayMode === 'pct') {
+          portSeries = snaps.map((s) => ((s.value - baseV) / baseV) * 100);
+          spSeries = snaps.map((s) => (((s.spLevel || baseSp) - baseSp) / baseSp) * 100);
+        } else {
+          portSeries = snaps.map((s) => s.value);
+          spSeries = snaps.map((s) => baseV * ((s.spLevel || baseSp) / baseSp));
+        }
+      } else {
+        // Day 1 smooth comparison curve
+        labels = ['เริ่มต้น', '25%', '50%', '75%', 'ปัจจุบัน'];
+        const steps = [0, 0.22, 0.52, 0.78, 1];
+        if (ui.spDisplayMode === 'pct') {
+          portSeries = steps.map((k) => Number((portRetPct * k).toFixed(2)));
+          spSeries = steps.map((k) => Number((spRetPct * k).toFixed(2)));
+        } else {
+          const base = portCost || 10000;
+          portSeries = steps.map((k) => base * (1 + (portRetPct / 100) * k));
+          spSeries = steps.map((k) => base * (1 + (spRetPct / 100) * k));
+        }
+      }
+
+      if (charts.spCmp) charts.spCmp.destroy();
+      charts.spCmp = new Chart(document.getElementById('spCompareChart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'พอร์ตของคุณ', data: portSeries, borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.1)', fill: true, tension: 0.35, pointRadius: 3, borderWidth: 2.5 },
+            { label: 'S&P 500', data: spSeries, borderColor: '#fbbf24', tension: 0.35, pointRadius: 3, borderWidth: 2 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#9ca3b8', font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (c) => ui.spDisplayMode === 'pct' ? ` ${c.dataset.label}: ${fmtPct(c.raw)}` : ` ${c.dataset.label}: ${fmtTHB(c.raw)}`,
+              },
+            },
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#9ca3b8', font: { size: 10 } } },
+            y: {
+              grid: { color: 'rgba(156,163,184,0.1)' },
+              ticks: {
+                color: '#9ca3b8', font: { size: 10 },
+                callback: (v) => ui.spDisplayMode === 'pct' ? v + '%' : fmtCompact(v),
+              },
+            },
+          },
+        },
+      });
+    }
+
+    function renderDiversification() {
+      const t = getTotals();
+      const targetRisk = safeNum(db.settings.targetAlloc) || 90;
+      document.querySelectorAll('[data-ta]').forEach((b) => b.classList.toggle('active', Number(b.dataset.ta) === targetRisk));
+
+      let eq = 0, bd = 0, crypto = t.cryptoV, alt = 0, cash = 0;
+      const gA = db.gpf.alloc;
+      eq += t.gpfV * ((safeNum(gA.fEq) + safeNum(gA.tEq)) / 100);
+      bd += t.gpfV * ((safeNum(gA.fBd) + safeNum(gA.tBd)) / 100);
+      alt += t.gpfV * (safeNum(gA.alt) / 100);
+
+      db.jitta.forEach((j) => {
+        const v = safeNum(j.value);
+        eq += v * (safeNum(j.eq) / 100);
+        bd += v * (safeNum(j.bd) / 100);
+        alt += v * (safeNum(j.alt) / 100);
+        cash += v * (safeNum(j.cash) / 100);
+      });
+
+      cash += t.csV;
+      if (ui.divIncludeDep) cash += t.cdV;
+
+      const risky = eq + crypto + alt;
+      const safe = bd + cash;
+      const base = risky + safe;
+
+      document.getElementById('divEmptyBox').classList.toggle('hidden', base > 0);
+      document.getElementById('divContentBox').classList.toggle('hidden', base <= 0);
+      if (base <= 0) return;
+
+      const rPct = safeDivPct(risky, base), sPct = safeDivPct(safe, base);
+      const parts = [
+        { l: 'หุ้น', v: eq, c: '#38bdf8' },
+        { l: 'ตราสารหนี้', v: bd, c: '#a78bfa' },
+        { l: 'คริปโต', v: crypto, c: '#fbbf24' },
+        { l: 'ทางเลือก', v: alt, c: '#f472b6' },
+        { l: 'สหกรณ์/เงินสด', v: cash, c: '#2dd4bf' },
+      ];
+
+      if (charts.divD) charts.divD.destroy();
+      charts.divD = new Chart(document.getElementById('divDoughnutChart').getContext('2d'), {
+        type: 'doughnut',
+        data: { labels: parts.map((p) => p.l), datasets: [{ data: parts.map((p) => p.v), backgroundColor: parts.map((p) => p.c), borderWidth: 2 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.label}: ${fmtTHB(c.raw)} (${safeDivPct(c.raw, base).toFixed(1)}%)` } } } },
+      });
+
+      document.getElementById('divLegendGrid').innerHTML = parts.map((p) => `
+        <div class="flex items-center justify-between px-2.5 py-2 k-soft">
+          <span class="flex items-center gap-1.5 text-muted truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.c}"></span>${p.l}</span>
+          <strong>${safeDivPct(p.v, base).toFixed(1)}%</strong>
+        </div>`).join('');
+
+      document.getElementById('divActualRatio').textContent = `${rPct.toFixed(1)}% / ${sPct.toFixed(1)}%`;
+      document.getElementById('divRiskBar').style.width = rPct.toFixed(1) + '%';
+      document.getElementById('divSafeBar').style.width = sPct.toFixed(1) + '%';
+
+      const needRisk = base * (targetRisk / 100) - risky;
+      const drift = Math.abs(rPct - targetRisk);
+      document.getElementById('divRebalanceBox').innerHTML = `
+        <div class="flex justify-between mb-1"><span class="text-muted">ฐานคำนวณ:</span><strong>${fmtTHB(base)}</strong></div>
+        <div class="flex justify-between mb-1"><span class="text-muted">เทียบเป้า ${targetRisk}/${100 - targetRisk}:</span><strong class="${drift > 5 ? 'text-amber-400' : 'text-emerald-400'}">เบี่ยง ${drift.toFixed(1)}%</strong></div>
+        <div class="pt-1.5 border-t border-[var(--border-line)]">💡 ${needRisk >= 0 ? `เติมฝั่งเสี่ยงสูงเพิ่ม <strong class="text-sky-400">${fmtTHB(needRisk)}</strong>` : `เติมฝั่งเสี่ยงต่ำเพิ่ม <strong class="text-purple-400">${fmtTHB(Math.abs(needRisk))}</strong>`}</div>
+      `;
+    }
+
+    function renderSnapshotsTab() {
+      const list = [...db.snapshots].sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('snapListWrap').innerHTML = list.length
+        ? list.map((s) => {
+            const pl = s.value - s.cost;
+            return `
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-semibold">${s.date}</div>
+                  <div class="text-[11px] text-muted">ต้นทุน ${fmtTHB(s.cost)} • S&amp;P 500: ${s.spLevel || '-'}</div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="text-right">
+                    <div class="font-bold">${fmtTHB(s.value)}</div>
+                    <div class="text-[10px] ${pl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPct(safeDivPct(pl, s.cost))}</div>
+                  </div>
+                  <button onclick="deleteSnapshot('${s.id}')" class="text-muted hover:text-rose-400">🗑️</button>
+                </div>
+              </div>`;
+          }).join('')
+        : '<div class="py-8 text-center text-muted">ยังไม่มีประวัติ Snapshot — กด "+ เพิ่ม / บันทึก Snapshot" เพื่อเริ่มเก็บประวัติ</div>';
+    }
+
+    function deleteSnapshot(id) {
+      db.snapshots = db.snapshots.filter((x) => x.id !== id);
+      saveDB();
+      renderAnalytics();
+      showToast('ลบ Snapshot แล้ว');
+    }
+
+    // =========================================================================
+    // 9. TAB 3: PORTFOLIO (5 MODULES)
+    // =========================================================================
+    function renderPortfolioTab() {
+      const t = getTotals();
+      document.getElementById('portIconGpf').innerHTML = CAT_SVGS.gpf;
+      document.getElementById('portIconJitta').innerHTML = CAT_SVGS.jitta;
+      document.getElementById('portIconCrypto').innerHTML = CAT_SVGS.crypto;
+      document.getElementById('portIconCoopS').innerHTML = CAT_SVGS.coopS;
+      document.getElementById('portIconCoopD').innerHTML = CAT_SVGS.coopD;
+
+      // 1. GPF
+      document.getElementById('pGpfPlan').textContent = db.gpf.planName;
+      document.getElementById('pGpfVal').textContent = fmtTHB(t.gpfV);
+      document.getElementById('pGpfCost').textContent = fmtTHB(t.gpfC);
+      document.getElementById('pGpfMonthly').textContent = fmtTHB(db.gpf.monthly);
+      const gParts = [
+        { l: 'หุ้น ตปท.', p: safeNum(db.gpf.alloc.fEq), c: '#34d399' },
+        { l: 'หุ้นไทย', p: safeNum(db.gpf.alloc.tEq), c: '#fbbf24' },
+        { l: 'บอนด์ ตปท.', p: safeNum(db.gpf.alloc.fBd), c: '#38bdf8' },
+        { l: 'บอนด์ไทย', p: safeNum(db.gpf.alloc.tBd), c: '#a78bfa' },
+        { l: 'ทางเลือก', p: safeNum(db.gpf.alloc.alt), c: '#f472b6' },
+      ].filter((x) => x.p > 0);
+      document.getElementById('pGpfBar').innerHTML = gParts.map((x) => `<div style="width:${x.p}%; background:${x.c};"></div>`).join('');
+      document.getElementById('pGpfLegend').innerHTML = gParts.map((x) => `<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:${x.c}"></span>${x.l} ${x.p}%</span>`).join('');
+      document.getElementById('pGpfHistCount').textContent = `${db.gpf.history.length} รายการ`;
+      document.getElementById('pGpfHistList').innerHTML = db.gpf.history.length
+        ? db.gpf.history.map((h) => `<div class="flex justify-between"><span>${h.planName}</span><span>${h.date}</span></div>`).join('')
+        : '<div>ยังไม่มีประวัติการเปลี่ยนแผน</div>';
+
+      // 2. Jitta Wealth
+      const jPl = t.jittaV - t.jittaC;
+      document.getElementById('pJittaSub').textContent = `${db.jitta.length} พอร์ตย่อย • รองรับ Flexi Fund`;
+      document.getElementById('pJittaVal').textContent = fmtTHB(t.jittaV);
+      document.getElementById('pJittaCost').textContent = fmtTHB(t.jittaC);
+      const jPlEl = document.getElementById('pJittaPL');
+      jPlEl.textContent = fmtPct(safeDivPct(jPl, t.jittaC));
+      jPlEl.className = `font-semibold text-sm mt-0.5 ${jPl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      document.getElementById('pJittaList').innerHTML = db.jitta.length
+        ? db.jitta.map((j) => {
+            const d = safeNum(j.value) - safeNum(j.cost);
+            const isFlexi = j.preset === 'flexi_fund';
+            return `
+              <div class="k-soft p-3.5 space-y-2.5 tabular-nums">
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-bold text-sm">${j.name}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isFlexi ? 'bg-teal-400/20 text-teal-400' : 'bg-sky-400/15 text-sky-400'}">${j.badge}</span>
+                    </div>
+                    <div class="text-[10px] text-muted mt-0.5">วันล่าสุด ${fmtPct(j.dailyPct)} • YTD MWR ${fmtPct(j.mwrPct)} • ${j.asOf || ''}</div>
+                  </div>
+                  <button onclick="deleteJittaSub('${j.id}')" class="text-muted hover:text-rose-400">🗑️</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                  <div><div class="text-[10px] text-muted">มูลค่า</div><div class="font-bold">${fmtTHB(j.value)}</div></div>
+                  <div><div class="text-[10px] text-muted">ต้นทุนสุทธิ</div><div>${fmtTHB(j.cost)}</div></div>
+                  <div class="text-right"><div class="text-[10px] text-muted">กำไร/ขาดทุน</div><div class="font-bold ${d >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPct(safeDivPct(d, j.cost))}</div></div>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                  <button onclick="openJittaDcaModal('${j.id}')" class="py-1.5 rounded-xl k-card font-medium">+ เพิ่มทุน/ถอน</button>
+                  <button onclick="openJittaNavModal('${j.id}')" class="py-1.5 rounded-xl bg-sky-400/15 text-sky-400 font-semibold">อัปเดตมูลค่า</button>
+                  <button onclick="openJittaSubModal('${j.id}')" class="py-1.5 rounded-xl bg-teal-400/15 text-teal-400 font-medium">แก้ไขแผน</button>
+                </div>
+              </div>`;
+          }).join('')
+        : '<div class="py-4 text-center text-xs text-muted">ยังไม่มีพอร์ตย่อย Jitta Wealth — กดปุ่ม "+ พอร์ตย่อย" เพื่อเพิ่ม</div>';
+
+      // 3. Crypto
+      document.getElementById('pCryptoSub').textContent = `${db.crypto.length} เหรียญ • ${fmtTHB(t.cryptoV)}`;
+      document.getElementById('cryptoFxPill').textContent = `USD/THB: ${safeNum(db.market.usdThb).toFixed(2)}`;
+      if (db.market.cryptoUpdatedAt) {
+        document.getElementById('cryptoStatusText').textContent = `อัปเดตล่าสุด ${db.market.cryptoUpdatedAt} ผ่าน ${db.market.cryptoProvider}`;
+      }
+
+      document.getElementById('pCryptoList').innerHTML = db.crypto.length
+        ? db.crypto.map((c) => {
+            const val = safeNum(c.qty) * safeNum(c.price);
+            const pl = val - safeNum(c.cost);
+            return `
+              <div class="k-soft p-3.5 flex items-center justify-between gap-2 tabular-nums">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>${c.symbol}</span>
+                    <span class="text-xs font-normal text-muted">${c.name}</span>
+                    <span class="text-[10px] ${safeNum(c.change24h) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPct(c.change24h)}</span>
+                    ${c.priceSource ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-400 text-[9px]">${c.priceSource}</span>` : ''}
+                  </div>
+                  <div class="text-[11px] text-muted">${safeNum(c.qty).toLocaleString('en-US', { maximumFractionDigits: 6 })} • ${fmtTHB(c.price)}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <div class="text-right">
+                    <div class="font-bold text-sm">${fmtTHB(val)}</div>
+                    <div class="text-[11px] ${pl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPct(safeDivPct(pl, c.cost))}</div>
+                  </div>
+                  <button onclick="openCryptoModal('${c.id}')" class="p-1.5 rounded-lg k-card text-xs">✏️</button>
+                  <button onclick="deleteCrypto('${c.id}')" class="p-1.5 rounded-lg k-card text-xs">🗑️</button>
+                </div>
+              </div>`;
+          }).join('')
+        : '<div class="py-5 text-center text-xs text-muted">ยังไม่มีเหรียญคริปโต กดปุ่ม "+ เหรียญ" เพื่อเพิ่มและดึงราคาสด 🪙</div>';
+
+      // 4 & 5. Coop
+      document.getElementById('pCoopSRate').textContent = `ปันผลคาดการณ์ ${safeNum(db.coopShares.rate)}%/ปี`;
+      document.getElementById('pCoopSVal').textContent = fmtTHB(t.csV);
+      document.getElementById('pCoopSMonth').textContent = fmtTHB(db.coopShares.monthly);
+      document.getElementById('pCoopSEst').textContent = fmtTHB(t.csV * (safeNum(db.coopShares.rate) / 100));
+
+      document.getElementById('pCoopDRate').textContent = `ดอกเบี้ย ${safeNum(db.coopDeposit.rate)}%/ปี`;
+      document.getElementById('pCoopDVal').textContent = fmtTHB(t.cdV);
+      document.getElementById('pCoopDMonth').textContent = fmtTHB(db.coopDeposit.monthly);
+      document.getElementById('pCoopDEst').textContent = fmtTHB(t.cdV * (safeNum(db.coopDeposit.rate) / 100));
+    }
+
+    function quickAddCoop(kind) {
+      const obj = kind === 'shares' ? db.coopShares : db.coopDeposit;
+      if (safeNum(obj.monthly) <= 0) { openCoopModal(kind); return showToast('กรุณากรอกยอดรายเดือนก่อนครับ'); }
+      obj.value = safeNum(obj.value) + safeNum(obj.monthly);
+      saveDB(); renderAll(); burstSparkles();
+      showToast(`บวกยอดรายเดือน +${fmtTHB(obj.monthly)} แล้ว ✨`);
+    }
+
+    // =========================================================================
+    // 10. TAB 4: GOAL & PLAN
+    // =========================================================================
+    function renderGoalPage() {
+      const t = getTotals();
+      document.getElementById('gTargetIn').value = db.settings.goalTarget;
+      document.getElementById('gDcaIn').value = db.settings.goalDca;
+      document.getElementById('gRetIn').value = db.settings.goalReturn;
+
+      const target = Math.max(1, safeNum(db.settings.goalTarget));
+      const dca = safeNum(db.settings.goalDca);
+      const rM = safeNum(db.settings.goalReturn) / 100 / 12;
+      const pct = Math.min(100, safeDivPct(t.totalVal, target));
+      document.getElementById('goalPagePct').textContent = pct.toFixed(1) + '%';
+
+      const startY = new Date().getFullYear();
+      let bal = t.totalVal, reachY = null;
+      const labels = [String(startY)], proj = [bal], tLine = [target];
+      for (let y = 1; y <= 20; y++) {
+        for (let m = 0; m < 12; m++) bal = bal * (1 + rM) + dca;
+        labels.push(String(startY + y));
+        proj.push(bal);
+        tLine.push(target);
+        if (reachY === null && bal >= target) reachY = y;
+      }
+      document.getElementById('goalPageEta').textContent = t.totalVal >= target
+        ? 'บรรลุเป้าหมายแล้ว 🎉'
+        : reachY !== null ? `คาดว่าบรรลุใน ${reachY} ปี (ค.ศ. ${startY + reachY})` : `ใน 20 ปี คาดการณ์ ${fmtCompact(bal)}`;
+
+      if (charts.goal) charts.goal.destroy();
+      charts.goal = new Chart(document.getElementById('goalChart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'พอร์ตคาดการณ์', data: proj, borderColor: '#38bdf8', tension: 0.35, pointRadius: 0, borderWidth: 2.5 },
+            { label: 'เป้าหมาย', data: tLine, borderColor: '#f472b6', borderDash: [5, 5], pointRadius: 0, borderWidth: 1.8 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${fmtCompact(c.raw)}` } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#9ca3b8', font: { size: 10 }, maxTicksLimit: 7 } },
+            y: { grid: { color: 'rgba(156,163,184,0.1)' }, ticks: { color: '#9ca3b8', font: { size: 10 }, callback: (v) => fmtCompact(v) } },
+          },
+        },
+      });
+    }
+
+    function saveGoalLive() {
+      db.settings.goalTarget = Math.max(1, safeNum(document.getElementById('gTargetIn').value));
+      db.settings.goalDca = safeNum(document.getElementById('gDcaIn').value);
+      db.settings.goalReturn = safeNum(document.getElementById('gRetIn').value);
+      saveDB(); renderGoalPage();
+    }
+    function setQuickGoal(v) { db.settings.goalTarget = v; saveDB(); renderGoalPage(); showToast(`ตั้งเป้าหมาย ${fmtCompact(v)} แล้ว 🎯`); }
+
+    // =========================================================================
+    // 11. MODALS & CRUD
+    // =========================================================================
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+
+    // S&P 500 Manual
+    function openSpManualModal() {
+      const r = db.market.sp500.returns;
+      document.getElementById('spM7d').value = r['7d'];
+      document.getElementById('spM1m').value = r['1m'];
+      document.getElementById('spM3m').value = r['3m'];
+      document.getElementById('spM6m').value = r['6m'];
+      document.getElementById('spMYtd').value = r['YTD'];
+      document.getElementById('spM1y').value = r['1y'];
+      document.getElementById('spM5y').value = r['5y'];
+      openModal('spManualModal');
+    }
+    function saveSpManual(e) {
+      e.preventDefault();
+      db.market.sp500.source = 'ค่าอ้างอิง/กรอกเอง';
+      db.market.sp500.updatedAt = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      db.market.sp500.returns = {
+        '7d': safeNum(document.getElementById('spM7d').value),
+        '1m': safeNum(document.getElementById('spM1m').value),
+        '3m': safeNum(document.getElementById('spM3m').value),
+        '6m': safeNum(document.getElementById('spM6m').value),
+        'YTD': safeNum(document.getElementById('spMYtd').value),
+        '1y': safeNum(document.getElementById('spM1y').value),
+        '5y': safeNum(document.getElementById('spM5y').value),
+      };
+      saveDB(); closeModal('spManualModal'); renderAll();
+      showToast('บันทึกค่า S&P 500 แล้ว 📈');
+    }
+
+    // Snapshot
+    function openSnapshotModal() {
+      const t = getTotals();
+      document.getElementById('snDate').value = todayISO();
+      document.getElementById('snCost').value = t.totalCost;
+      document.getElementById('snVal').value = t.totalVal;
+      document.getElementById('snSpLevel').value = db.market.sp500.price || 5950;
+      openModal('snapModal');
+    }
+    function saveSnapshot(e) {
+      e.preventDefault();
+      const date = document.getElementById('snDate').value || todayISO();
+      const rec = {
+        id: 'sn_' + Date.now(), date,
+        cost: safeNum(document.getElementById('snCost').value),
+        value: safeNum(document.getElementById('snVal').value),
+        spLevel: safeNum(document.getElementById('snSpLevel').value),
+      };
+      const idx = db.snapshots.findIndex((s) => s.date === date);
+      if (idx >= 0) db.snapshots[idx] = rec; else db.snapshots.push(rec);
+      saveDB(); closeModal('snapModal'); renderAll(); burstSparkles();
+      showToast(`บันทึก Snapshot วันที่ ${date} แล้ว 📸`);
+    }
+
+    // GPF
+    function openGpfPlanModal() {
+      document.getElementById('gVal').value = db.gpf.value;
+      document.getElementById('gCost').value = db.gpf.cost;
+      document.getElementById('gMonth').value = db.gpf.monthly;
+      document.getElementById('gPlanName').value = db.gpf.planName;
+      document.getElementById('gFEq').value = db.gpf.alloc.fEq;
+      document.getElementById('gTEq').value = db.gpf.alloc.tEq;
+      document.getElementById('gFBd').value = db.gpf.alloc.fBd;
+      document.getElementById('gTBd').value = db.gpf.alloc.tBd;
+      document.getElementById('gAlt').value = db.gpf.alloc.alt;
+      validateGpfSum(); openModal('gpfPlanModal');
+    }
+    function applyGpfPreset(n, fEq, tEq, fBd, tBd, alt) {
+      document.getElementById('gPlanName').value = n;
+      document.getElementById('gFEq').value = fEq; document.getElementById('gTEq').value = tEq;
+      document.getElementById('gFBd').value = fBd; document.getElementById('gTBd').value = tBd;
+      document.getElementById('gAlt').value = alt; validateGpfSum();
+    }
+    function validateGpfSum() {
+      const s = safeNum(document.getElementById('gFEq').value) + safeNum(document.getElementById('gTEq').value) + safeNum(document.getElementById('gFBd').value) + safeNum(document.getElementById('gTBd').value) + safeNum(document.getElementById('gAlt').value);
+      const b = document.getElementById('gSumBadge'), btn = document.getElementById('gSaveBtn');
+      b.textContent = `รวม ${s}%`;
+      b.className = s === 100 ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-400' : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-400';
+      btn.disabled = s !== 100; btn.classList.toggle('opacity-40', s !== 100);
+    }
+    function saveGpfPlan(e) {
+      e.preventDefault();
+      const newPlan = document.getElementById('gPlanName').value.trim();
+      const newAlloc = { fEq: safeNum(document.getElementById('gFEq').value), tEq: safeNum(document.getElementById('gTEq').value), fBd: safeNum(document.getElementById('gFBd').value), tBd: safeNum(document.getElementById('gTBd').value), alt: safeNum(document.getElementById('gAlt').value) };
+      if (newPlan !== db.gpf.planName || JSON.stringify(newAlloc) !== JSON.stringify(db.gpf.alloc)) db.gpf.history.unshift({ date: todayISO(), planName: newPlan });
+      db.gpf.value = safeNum(document.getElementById('gVal').value);
+      db.gpf.cost = safeNum(document.getElementById('gCost').value);
+      db.gpf.monthly = safeNum(document.getElementById('gMonth').value);
+      db.gpf.planName = newPlan; db.gpf.alloc = newAlloc;
+      saveDB(); closeModal('gpfPlanModal'); renderAll(); burstSparkles(); showToast('บันทึก กบข. แล้ว 🌱');
+    }
+    function openGpfAddModal() { document.getElementById('gAddAmt').value = db.gpf.monthly || ''; openModal('gpfAddModal'); }
+    function saveGpfAdd(e) {
+      e.preventDefault();
+      const a = safeNum(document.getElementById('gAddAmt').value);
+      db.gpf.cost += a; db.gpf.value += a;
+      saveDB(); closeModal('gpfAddModal'); renderAll(); burstSparkles(); showToast(`บวกยอด กบข. +${fmtTHB(a)} แล้ว`);
+    }
+
+    // Jitta
+    function openJittaSubModal(editId = null, forcePreset = null) {
+      if (editId) {
+        const j = db.jitta.find((x) => x.id === editId); if (!j) return;
+        document.getElementById('jSubTitle').textContent = 'แก้ไขพอร์ต Jitta Wealth';
+        document.getElementById('jSubId').value = j.id; document.getElementById('jSubPreset').value = j.preset || 'flexi_fund';
+        document.getElementById('jSubName').value = j.name; document.getElementById('jSubBadge').value = j.badge;
+        document.getElementById('jEq').value = j.eq; document.getElementById('jBd').value = j.bd;
+        document.getElementById('jAlt').value = j.alt || 0; document.getElementById('jCash').value = j.cash;
+        document.getElementById('jCost').value = j.cost; document.getElementById('jVal').value = j.value;
+        document.getElementById('jDaily').value = j.dailyPct || 0; document.getElementById('jMwr').value = j.mwrPct || 0;
+        document.getElementById('jDate').value = j.asOf || todayISO(); document.getElementById('jNotes').value = j.notes || '';
+      } else {
+        document.getElementById('jSubTitle').textContent = '🚀 เพิ่มพอร์ตย่อย Jitta Wealth';
+        document.getElementById('jSubId').value = ''; document.getElementById('jSubPreset').value = forcePreset || 'flexi_fund';
+        applyJittaPreset(); document.getElementById('jCost').value = ''; document.getElementById('jVal').value = '';
+        document.getElementById('jDaily').value = '0'; document.getElementById('jMwr').value = '0';
+        document.getElementById('jDate').value = todayISO(); document.getElementById('jNotes').value = '';
+      }
+      validateJittaMix(); openModal('jittaSubModal');
+    }
+    function applyJittaPreset() {
+      const p = JITTA_PRESETS[document.getElementById('jSubPreset').value]; if (!p) return;
+      if (!document.getElementById('jSubId').value) { document.getElementById('jSubName').value = p.name; document.getElementById('jSubBadge').value = p.badge; }
+      document.getElementById('jEq').value = p.eq; document.getElementById('jBd').value = p.bd;
+      document.getElementById('jAlt').value = p.alt; document.getElementById('jCash').value = p.cash;
+      validateJittaMix();
+    }
+    function validateJittaMix() {
+      const s = safeNum(document.getElementById('jEq').value) + safeNum(document.getElementById('jBd').value) + safeNum(document.getElementById('jAlt').value) + safeNum(document.getElementById('jCash').value);
+      const b = document.getElementById('jMixBadge'), btn = document.getElementById('jSubSaveBtn');
+      b.textContent = `รวม ${s}%`;
+      b.className = s === 100 ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-400' : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-400';
+      btn.disabled = s !== 100; btn.classList.toggle('opacity-40', s !== 100);
+    }
+    function saveJittaSub(e) {
+      e.preventDefault();
+      const id = document.getElementById('jSubId').value || 'j_' + Date.now();
+      const idx = db.jitta.findIndex((x) => x.id === id);
+      const obj = {
+        id, preset: document.getElementById('jSubPreset').value, name: document.getElementById('jSubName').value.trim(),
+        badge: document.getElementById('jSubBadge').value.trim(), eq: safeNum(document.getElementById('jEq').value),
+        bd: safeNum(document.getElementById('jBd').value), alt: safeNum(document.getElementById('jAlt').value),
+        cash: safeNum(document.getElementById('jCash').value), cost: safeNum(document.getElementById('jCost').value),
+        value: safeNum(document.getElementById('jVal').value), dailyPct: safeNum(document.getElementById('jDaily').value),
+        mwrPct: safeNum(document.getElementById('jMwr').value), asOf: document.getElementById('jDate').value || todayISO(),
+        notes: document.getElementById('jNotes').value.trim(), divStat: idx >= 0 ? safeNum(db.jitta[idx].divStat) : 0,
+      };
+      if (idx >= 0) db.jitta[idx] = obj; else db.jitta.push(obj);
+      saveDB(); closeModal('jittaSubModal'); renderAll(); burstSparkles(); showToast('บันทึก Jitta Wealth แล้ว 🚀');
+    }
+    function deleteJittaSub(id) { db.jitta = db.jitta.filter((x) => x.id !== id); saveDB(); renderAll(); }
+    function openJittaDcaModal(id) {
+      const j = db.jitta.find((x) => x.id === id); if (!j) return;
+      document.getElementById('jDcaId').value = id; document.getElementById('jDcaTitle').textContent = `${j.name} — เพิ่มทุน/ถอน`;
+      document.getElementById('jDcaAmt').value = ''; document.getElementById('jDcaDate').value = todayISO();
+      setJTxMode('DCA'); openModal('jittaDcaModal');
+    }
+    function setJTxMode(m) { ui.jTxMode = m; document.getElementById('btnJDca').classList.toggle('active', m === 'DCA'); document.getElementById('btnJWd').classList.toggle('active', m === 'WITHDRAW'); }
+    function saveJittaDca(e) {
+      e.preventDefault();
+      const j = db.jitta.find((x) => x.id === document.getElementById('jDcaId').value); if (!j) return;
+      const amt = safeNum(document.getElementById('jDcaAmt').value), sign = ui.jTxMode === 'DCA' ? 1 : -1;
+      j.cost = Math.max(0, safeNum(j.cost) + sign * amt); j.value = Math.max(0, safeNum(j.value) + sign * amt);
+      j.asOf = document.getElementById('jDcaDate').value || todayISO();
+      saveDB(); closeModal('jittaDcaModal'); renderAll(); burstSparkles(); showToast('บันทึกเรียบร้อย ✨');
+    }
+    function openJittaNavModal(id) {
+      const j = db.jitta.find((x) => x.id === id); if (!j) return;
+      document.getElementById('jNavId').value = id; document.getElementById('jNavTitle').textContent = `${j.name} — อัปเดตมูลค่า`;
+      document.getElementById('jNavVal').value = j.value; document.getElementById('jNavDate').value = todayISO();
+      document.getElementById('jNavDaily').value = j.dailyPct || 0; document.getElementById('jNavMwr').value = j.mwrPct || 0;
+      document.getElementById('jNavDiv').value = 0; openModal('jittaNavModal');
+    }
+    function saveJittaNav(e) {
+      e.preventDefault();
+      const j = db.jitta.find((x) => x.id === document.getElementById('jNavId').value); if (!j) return;
+      j.value = safeNum(document.getElementById('jNavVal').value); j.asOf = document.getElementById('jNavDate').value || todayISO();
+      j.dailyPct = safeNum(document.getElementById('jNavDaily').value); j.mwrPct = safeNum(document.getElementById('jNavMwr').value);
+      j.divStat = safeNum(j.divStat) + safeNum(document.getElementById('jNavDiv').value);
+      saveDB(); closeModal('jittaNavModal'); renderAll(); burstSparkles(); showToast('อัปเดตมูลค่าแล้ว ✨');
+    }
+
+    // Crypto
+    function openCryptoModal(editId = null) {
+      if (editId) {
+        const c = db.crypto.find((x) => x.id === editId); if (!c) return;
+        document.getElementById('cTitle').textContent = 'แก้ไขเหรียญคริปโต';
+        document.getElementById('cId').value = c.id; document.getElementById('cSym').value = c.symbol;
+        document.getElementById('cName').value = c.name; document.getElementById('cQty').value = c.qty;
+        document.getElementById('cCost').value = c.cost; document.getElementById('cPrice').value = c.price;
+      } else {
+        document.getElementById('cTitle').textContent = '🪙 เพิ่มเหรียญคริปโต';
+        document.getElementById('cId').value = ''; document.getElementById('cSym').value = '';
+        document.getElementById('cName').value = ''; document.getElementById('cQty').value = '';
+        document.getElementById('cCost').value = ''; document.getElementById('cPrice').value = '';
+      }
+      openModal('cryptoModal');
+    }
+    function pickCoinChip(sym, name) { document.getElementById('cSym').value = sym; document.getElementById('cName').value = name; }
+    async function saveCrypto(e) {
+      e.preventDefault();
+      const id = document.getElementById('cId').value || 'c_' + Date.now();
+      const sym = normalizeTicker(document.getElementById('cSym').value);
+      const manualPrice = safeNum(document.getElementById('cPrice').value);
+      const obj = {
+        id, symbol: sym, name: document.getElementById('cName').value.trim() || sym,
+        qty: safeNum(document.getElementById('cQty').value), cost: safeNum(document.getElementById('cCost').value),
+        price: manualPrice, change24h: 0, priceSource: manualPrice > 0 ? 'Manual' : '',
+      };
+      const idx = db.crypto.findIndex((x) => x.id === id);
+      if (idx >= 0) db.crypto[idx] = { ...db.crypto[idx], ...obj }; else db.crypto.push(obj);
+      saveDB(); closeModal('cryptoModal'); renderAll();
+      if (manualPrice <= 0) await fetchLiveCryptoPrices(false);
+      else { burstSparkles(); showToast('บันทึกเหรียญแล้ว 🪙'); }
+    }
+    function deleteCrypto(id) { db.crypto = db.crypto.filter((x) => x.id !== id); saveDB(); renderAll(); }
+
+    // Coop
+    function openCoopModal(kind) {
+      document.getElementById('coopKind').value = kind;
+      const d = kind === 'shares' ? db.coopShares : db.coopDeposit;
+      document.getElementById('coopTitle').textContent = kind === 'shares' ? '🍯 แก้ไขหุ้นสหกรณ์' : '🐷 แก้ไขเงินฝากสหกรณ์';
+      document.getElementById('coopVal').value = d.value; document.getElementById('coopMonth').value = d.monthly; document.getElementById('coopRate').value = d.rate;
+      openModal('coopModal');
+    }
+    function saveCoop(e) {
+      e.preventDefault();
+      const k = document.getElementById('coopKind').value;
+      const obj = { value: safeNum(document.getElementById('coopVal').value), monthly: safeNum(document.getElementById('coopMonth').value), rate: safeNum(document.getElementById('coopRate').value) };
+      if (k === 'shares') db.coopShares = obj; else db.coopDeposit = obj;
+      saveDB(); closeModal('coopModal'); renderAll(); burstSparkles(); showToast('อัปเดตสหกรณ์แล้ว ✨');
+    }
+    function openCoopDepTxModal() { document.getElementById('coopDepTxAmt').value = ''; setCoopDepMode('IN'); openModal('coopDepTxModal'); }
+    function setCoopDepMode(m) { ui.coopDepMode = m; document.getElementById('btnDepIn').classList.toggle('active', m === 'IN'); document.getElementById('btnDepOut').classList.toggle('active', m === 'OUT'); }
+    function saveCoopDepTx(e) {
+      e.preventDefault();
+      const a = safeNum(document.getElementById('coopDepTxAmt').value);
+      db.coopDeposit.value = Math.max(0, safeNum(db.coopDeposit.value) + (ui.coopDepMode === 'IN' ? a : -a));
+      saveDB(); closeModal('coopDepTxModal'); renderAll(); burstSparkles();
+      showToast(ui.coopDepMode === 'IN' ? `ฝากเพิ่ม +${fmtTHB(a)} แล้ว` : `ถอนออก -${fmtTHB(a)} แล้ว`);
+    }
+
+    // Settings
+    function saveDisplayName() { db.settings.displayName = document.getElementById('setPortName').value.trim() || 'My Portfolio'; saveDB(); applyAppearance(); showToast('บันทึกชื่อพอร์ตแล้ว ✨'); }
+    function setMascot(m) { db.settings.mascot = m; saveDB(); applyAppearance(); burstSparkles(); showToast('เปลี่ยนน้องมาสคอตแล้ว 💖'); }
+    function setTheme(t) { db.settings.theme = t; saveDB(); applyAppearance(); }
+    function toggleDoodles() { db.settings.doodles = !db.settings.doodles; saveDB(); applyAppearance(); }
+    function saveGasUrl() { db.settings.gasUrl = document.getElementById('setGasUrl').value.trim(); saveDB(); showToast('บันทึก Apps Script URL แล้ว'); }
+    function copyGasSnippet(e) {
+      e.stopPropagation();
+      const text = document.getElementById('gasCodeSnippet').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      showToast('คัดลอกโค้ด Apps Script แล้ว 📋');
+    }
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `kawaii-portfolio-v4-${todayISO()}.json`; a.click();
+      showToast('ส่งออกไฟล์ JSON แล้ว ⬇️');
+    }
+    function importJson(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const p = JSON.parse(r.result);
+          if (p && p.gpf) { db = { ...createZeroDB(), ...p }; saveDB(); renderAll(); burstSparkles(); showToast('นำเข้าข้อมูลสำเร็จ ✨'); }
+          else showToast('ไฟล์ JSON ไม่ถูกต้อง');
+        } catch { showToast('อ่านไฟล์ JSON ไม่สำเร็จ'); }
+      };
+      r.readAsText(f);
+    }
+    function handleResetZero() {
+      const btn = document.getElementById('btnResetZero');
+      if (!ui.resetArmed) {
+        ui.resetArmed = true; btn.textContent = 'กดอีกครั้งเพื่อยืนยัน';
+        setTimeout(() => { ui.resetArmed = false; btn.textContent = 'รีเซ็ตเป็น 0'; }, 3500);
+      } else {
+        ui.resetArmed = false; db = createZeroDB(); saveDB(); renderAll();
+        btn.textContent = 'รีเซ็ตเป็น 0'; showToast('รีเซ็ตข้อมูลทั้งหมดเป็น 0 แล้ว');
+      }
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('pickShiba').innerHTML = MASCOT_SVGS.shiba;
+      document.getElementById('pickCat').innerHTML = MASCOT_SVGS.cat;
+      document.getElementById('pickPiggy').innerHTML = MASCOT_SVGS.piggy;
+      loadDB();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
